@@ -1,0 +1,708 @@
+{
+  "version": "2.0",
+  "date": "2026-12-01",
+  "source": "SYSCOHADA révisé (Acte uniforme 2017) — format repris de mapping_simple.json (CAC Perform)",
+  "statut": "À valider par un auditeur du cabinet. Bilan (classes 1 à 5) : à ajouter avec la brique bilan.",
+  "regle_affectation": "Un compte va à l'entrée dont la clé est le plus long préfixe de son numéro. Un compte des classes 6, 7 ou 8 sans entrée n'est jamais deviné : il est signalé comme non affecté.",
+  "comptes": {
+    "601": {
+      "grouping": 60,
+      "nature": "Compte de résultat",
+      "ref": "RA",
+      "libelle": "Achats de marchandises",
+      "libelle_groupe": "MARGE COMMERCIALE (XA = TA - RA - RB)"
+    },
+    "602": {
+      "grouping": 60,
+      "nature": "Compte de résultat",
+      "ref": "RC",
+      "libelle": "Achats de matières premières et fournitures liées",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "6031": {
+      "grouping": 60,
+      "nature": "Compte de résultat",
+      "ref": "RB",
+      "libelle": "Variation de stocks de marchandises",
+      "libelle_groupe": "MARGE COMMERCIALE (XA = TA - RA - RB)"
+    },
+    "6032": {
+      "grouping": 60,
+      "nature": "Compte de résultat",
+      "ref": "RD",
+      "libelle": "Variation de stocks de matières premières et fournitures liées",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "6033": {
+      "grouping": 60,
+      "nature": "Compte de résultat",
+      "ref": "RF",
+      "libelle": "Variation de stocks d'autres approvisionnements",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "604": {
+      "grouping": 60,
+      "nature": "Compte de résultat",
+      "ref": "RE",
+      "libelle": "Autres achats",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "605": {
+      "grouping": 60,
+      "nature": "Compte de résultat",
+      "ref": "RE",
+      "libelle": "Autres achats",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "608": {
+      "grouping": 60,
+      "nature": "Compte de résultat",
+      "ref": "RE",
+      "libelle": "Autres achats",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "61": {
+      "grouping": 61,
+      "nature": "Compte de résultat",
+      "ref": "RG",
+      "libelle": "Transports",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "62": {
+      "grouping": 62,
+      "nature": "Compte de résultat",
+      "ref": "RH",
+      "libelle": "Services extérieurs",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "63": {
+      "grouping": 63,
+      "nature": "Compte de résultat",
+      "ref": "RH",
+      "libelle": "Services extérieurs",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "64": {
+      "grouping": 64,
+      "nature": "Compte de résultat",
+      "ref": "RI",
+      "libelle": "Impôts et taxes",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "65": {
+      "grouping": 65,
+      "nature": "Compte de résultat",
+      "ref": "RJ",
+      "libelle": "Autres charges",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "66": {
+      "grouping": 66,
+      "nature": "Compte de résultat",
+      "ref": "RK",
+      "libelle": "Charges de personnel",
+      "libelle_groupe": "EXCEDENT BRUT D'EXPLOITATION (XD = XC - RK)"
+    },
+    "67": {
+      "grouping": 67,
+      "nature": "Compte de résultat",
+      "ref": "RM",
+      "libelle": "Frais financiers et charges assimilées",
+      "libelle_groupe": "RESULTAT FINANCIER (XF = TK + TL + TM - RM - RN)"
+    },
+    "68": {
+      "grouping": 68,
+      "nature": "Compte de résultat",
+      "ref": "RL",
+      "libelle": "Dotations aux amortissements, aux provisions et dépréciations",
+      "libelle_groupe": "RESULTAT D'EXPLOITATION (XE = XD + TJ - RL)"
+    },
+    "691": {
+      "grouping": 69,
+      "nature": "Compte de résultat",
+      "ref": "RL",
+      "libelle": "Dotations aux amortissements, aux provisions et dépréciations",
+      "libelle_groupe": "RESULTAT D'EXPLOITATION (XE = XD + TJ - RL)"
+    },
+    "697": {
+      "grouping": 69,
+      "nature": "Compte de résultat",
+      "ref": "RN",
+      "libelle": "Dotations aux provisions et aux dépréciations financières",
+      "libelle_groupe": "RESULTAT FINANCIER (XF = TK + TL + TM - RM - RN)"
+    },
+    "701": {
+      "grouping": 70,
+      "nature": "Compte de résultat",
+      "ref": "TA",
+      "libelle": "Ventes de marchandises",
+      "libelle_groupe": "MARGE COMMERCIALE (XA = TA - RA - RB)"
+    },
+    "702": {
+      "grouping": 70,
+      "nature": "Compte de résultat",
+      "ref": "TB",
+      "libelle": "Ventes de produits fabriqués",
+      "libelle_groupe": "CHIFFRE D'AFFAIRES (XB = TA + TB + TC + TD)"
+    },
+    "703": {
+      "grouping": 70,
+      "nature": "Compte de résultat",
+      "ref": "TB",
+      "libelle": "Ventes de produits fabriqués",
+      "libelle_groupe": "CHIFFRE D'AFFAIRES (XB = TA + TB + TC + TD)"
+    },
+    "704": {
+      "grouping": 70,
+      "nature": "Compte de résultat",
+      "ref": "TB",
+      "libelle": "Ventes de produits fabriqués",
+      "libelle_groupe": "CHIFFRE D'AFFAIRES (XB = TA + TB + TC + TD)"
+    },
+    "705": {
+      "grouping": 70,
+      "nature": "Compte de résultat",
+      "ref": "TC",
+      "libelle": "Travaux, services vendus",
+      "libelle_groupe": "CHIFFRE D'AFFAIRES (XB = TA + TB + TC + TD)"
+    },
+    "706": {
+      "grouping": 70,
+      "nature": "Compte de résultat",
+      "ref": "TC",
+      "libelle": "Travaux, services vendus",
+      "libelle_groupe": "CHIFFRE D'AFFAIRES (XB = TA + TB + TC + TD)"
+    },
+    "707": {
+      "grouping": 70,
+      "nature": "Compte de résultat",
+      "ref": "TD",
+      "libelle": "Produits accessoires",
+      "libelle_groupe": "CHIFFRE D'AFFAIRES (XB = TA + TB + TC + TD)"
+    },
+    "71": {
+      "grouping": 71,
+      "nature": "Compte de résultat",
+      "ref": "TG",
+      "libelle": "Subventions d'exploitation",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "72": {
+      "grouping": 72,
+      "nature": "Compte de résultat",
+      "ref": "TF",
+      "libelle": "Production immobilisée",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "73": {
+      "grouping": 73,
+      "nature": "Compte de résultat",
+      "ref": "TE",
+      "libelle": "Production stockée (ou déstockage)",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "75": {
+      "grouping": 75,
+      "nature": "Compte de résultat",
+      "ref": "TH",
+      "libelle": "Autres produits",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "77": {
+      "grouping": 77,
+      "nature": "Compte de résultat",
+      "ref": "TK",
+      "libelle": "Revenus financiers et assimilés",
+      "libelle_groupe": "RESULTAT FINANCIER (XF = TK + TL + TM - RM - RN)"
+    },
+    "781": {
+      "grouping": 78,
+      "nature": "Compte de résultat",
+      "ref": "TI",
+      "libelle": "Transferts de charges d'exploitation",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "787": {
+      "grouping": 78,
+      "nature": "Compte de résultat",
+      "ref": "TM",
+      "libelle": "Transferts de charges financières",
+      "libelle_groupe": "RESULTAT FINANCIER (XF = TK + TL + TM - RM - RN)"
+    },
+    "791": {
+      "grouping": 79,
+      "nature": "Compte de résultat",
+      "ref": "TJ",
+      "libelle": "Reprises d'amortissements, de provisions et dépréciations",
+      "libelle_groupe": "RESULTAT D'EXPLOITATION (XE = XD + TJ - RL)"
+    },
+    "797": {
+      "grouping": 79,
+      "nature": "Compte de résultat",
+      "ref": "TL",
+      "libelle": "Reprises de provisions et dépréciations financières",
+      "libelle_groupe": "RESULTAT FINANCIER (XF = TK + TL + TM - RM - RN)"
+    },
+    "798": {
+      "grouping": 79,
+      "nature": "Compte de résultat",
+      "ref": "TJ",
+      "libelle": "Reprises d'amortissements, de provisions et dépréciations",
+      "libelle_groupe": "RESULTAT D'EXPLOITATION (XE = XD + TJ - RL)"
+    },
+    "799": {
+      "grouping": 79,
+      "nature": "Compte de résultat",
+      "ref": "TJ",
+      "libelle": "Reprises d'amortissements, de provisions et dépréciations",
+      "libelle_groupe": "RESULTAT D'EXPLOITATION (XE = XD + TJ - RL)"
+    },
+    "81": {
+      "grouping": 81,
+      "nature": "Compte de résultat",
+      "ref": "RO",
+      "libelle": "Valeurs comptables des cessions d'immobilisations",
+      "libelle_groupe": "RESULTAT HORS ACTIVITES ORDINAIRES (XH = TN + TO - RO - RP)"
+    },
+    "82": {
+      "grouping": 82,
+      "nature": "Compte de résultat",
+      "ref": "TN",
+      "libelle": "Produits des cessions d'immobilisations",
+      "libelle_groupe": "RESULTAT HORS ACTIVITES ORDINAIRES (XH = TN + TO - RO - RP)"
+    },
+    "83": {
+      "grouping": 83,
+      "nature": "Compte de résultat",
+      "ref": "RP",
+      "libelle": "Autres charges HAO",
+      "libelle_groupe": "RESULTAT HORS ACTIVITES ORDINAIRES (XH = TN + TO - RO - RP)"
+    },
+    "84": {
+      "grouping": 84,
+      "nature": "Compte de résultat",
+      "ref": "TO",
+      "libelle": "Autres produits HAO",
+      "libelle_groupe": "RESULTAT HORS ACTIVITES ORDINAIRES (XH = TN + TO - RO - RP)"
+    },
+    "85": {
+      "grouping": 85,
+      "nature": "Compte de résultat",
+      "ref": "RP",
+      "libelle": "Autres charges HAO",
+      "libelle_groupe": "RESULTAT HORS ACTIVITES ORDINAIRES (XH = TN + TO - RO - RP)"
+    },
+    "86": {
+      "grouping": 86,
+      "nature": "Compte de résultat",
+      "ref": "TO",
+      "libelle": "Autres produits HAO",
+      "libelle_groupe": "RESULTAT HORS ACTIVITES ORDINAIRES (XH = TN + TO - RO - RP)"
+    },
+    "87": {
+      "grouping": 87,
+      "nature": "Compte de résultat",
+      "ref": "RQ",
+      "libelle": "Participation des travailleurs",
+      "libelle_groupe": "RESULTAT NET (XI = XG + XH - RQ - RS)"
+    },
+    "88": {
+      "grouping": 88,
+      "nature": "Compte de résultat",
+      "ref": "TO",
+      "libelle": "Autres produits HAO",
+      "libelle_groupe": "RESULTAT HORS ACTIVITES ORDINAIRES (XH = TN + TO - RO - RP)"
+    },
+    "89": {
+      "grouping": 89,
+      "nature": "Compte de résultat",
+      "ref": "RS",
+      "libelle": "Impôts sur le résultat",
+      "libelle_groupe": "RESULTAT NET (XI = XG + XH - RQ - RS)"
+    }
+  },
+  "grands_groupes": {
+    "60": {
+      "sous_comptes": [
+        "60"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RA",
+        "RB",
+        "RC",
+        "RD",
+        "RE",
+        "RF"
+      ],
+      "libelle": "PLUSIEURS SOLDES"
+    },
+    "61": {
+      "sous_comptes": [
+        "61"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RG"
+      ],
+      "libelle": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "62": {
+      "sous_comptes": [
+        "62"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RH"
+      ],
+      "libelle": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "63": {
+      "sous_comptes": [
+        "63"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RH"
+      ],
+      "libelle": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "64": {
+      "sous_comptes": [
+        "64"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RI"
+      ],
+      "libelle": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "65": {
+      "sous_comptes": [
+        "65"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RJ"
+      ],
+      "libelle": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "66": {
+      "sous_comptes": [
+        "66"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RK"
+      ],
+      "libelle": "EXCEDENT BRUT D'EXPLOITATION (XD = XC - RK)"
+    },
+    "67": {
+      "sous_comptes": [
+        "67"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RM"
+      ],
+      "libelle": "RESULTAT FINANCIER (XF = TK + TL + TM - RM - RN)"
+    },
+    "68": {
+      "sous_comptes": [
+        "68"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RL"
+      ],
+      "libelle": "RESULTAT D'EXPLOITATION (XE = XD + TJ - RL)"
+    },
+    "69": {
+      "sous_comptes": [
+        "69"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RL",
+        "RN"
+      ],
+      "libelle": "PLUSIEURS SOLDES"
+    },
+    "70": {
+      "sous_comptes": [
+        "70"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "TA",
+        "TB",
+        "TC",
+        "TD"
+      ],
+      "libelle": "PLUSIEURS SOLDES"
+    },
+    "71": {
+      "sous_comptes": [
+        "71"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "TG"
+      ],
+      "libelle": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "72": {
+      "sous_comptes": [
+        "72"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "TF"
+      ],
+      "libelle": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "73": {
+      "sous_comptes": [
+        "73"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "TE"
+      ],
+      "libelle": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "75": {
+      "sous_comptes": [
+        "75"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "TH"
+      ],
+      "libelle": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "77": {
+      "sous_comptes": [
+        "77"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "TK"
+      ],
+      "libelle": "RESULTAT FINANCIER (XF = TK + TL + TM - RM - RN)"
+    },
+    "78": {
+      "sous_comptes": [
+        "78"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "TI",
+        "TM"
+      ],
+      "libelle": "PLUSIEURS SOLDES"
+    },
+    "79": {
+      "sous_comptes": [
+        "79"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "TJ",
+        "TL"
+      ],
+      "libelle": "PLUSIEURS SOLDES"
+    },
+    "81": {
+      "sous_comptes": [
+        "81"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RO"
+      ],
+      "libelle": "RESULTAT HORS ACTIVITES ORDINAIRES (XH = TN + TO - RO - RP)"
+    },
+    "82": {
+      "sous_comptes": [
+        "82"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "TN"
+      ],
+      "libelle": "RESULTAT HORS ACTIVITES ORDINAIRES (XH = TN + TO - RO - RP)"
+    },
+    "83": {
+      "sous_comptes": [
+        "83"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RP"
+      ],
+      "libelle": "RESULTAT HORS ACTIVITES ORDINAIRES (XH = TN + TO - RO - RP)"
+    },
+    "84": {
+      "sous_comptes": [
+        "84"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "TO"
+      ],
+      "libelle": "RESULTAT HORS ACTIVITES ORDINAIRES (XH = TN + TO - RO - RP)"
+    },
+    "85": {
+      "sous_comptes": [
+        "85"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RP"
+      ],
+      "libelle": "RESULTAT HORS ACTIVITES ORDINAIRES (XH = TN + TO - RO - RP)"
+    },
+    "86": {
+      "sous_comptes": [
+        "86"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "TO"
+      ],
+      "libelle": "RESULTAT HORS ACTIVITES ORDINAIRES (XH = TN + TO - RO - RP)"
+    },
+    "87": {
+      "sous_comptes": [
+        "87"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RQ"
+      ],
+      "libelle": "RESULTAT NET (XI = XG + XH - RQ - RS)"
+    },
+    "88": {
+      "sous_comptes": [
+        "88"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "TO"
+      ],
+      "libelle": "RESULTAT HORS ACTIVITES ORDINAIRES (XH = TN + TO - RO - RP)"
+    },
+    "89": {
+      "sous_comptes": [
+        "89"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RS"
+      ],
+      "libelle": "RESULTAT NET (XI = XG + XH - RQ - RS)"
+    }
+  },
+  "groupings": {
+    "60": [
+      "601",
+      "602",
+      "6031",
+      "6032",
+      "6033",
+      "604",
+      "605",
+      "608"
+    ],
+    "61": [
+      "61"
+    ],
+    "62": [
+      "62"
+    ],
+    "63": [
+      "63"
+    ],
+    "64": [
+      "64"
+    ],
+    "65": [
+      "65"
+    ],
+    "66": [
+      "66"
+    ],
+    "67": [
+      "67"
+    ],
+    "68": [
+      "68"
+    ],
+    "69": [
+      "691",
+      "697"
+    ],
+    "70": [
+      "701",
+      "702",
+      "703",
+      "704",
+      "705",
+      "706",
+      "707"
+    ],
+    "71": [
+      "71"
+    ],
+    "72": [
+      "72"
+    ],
+    "73": [
+      "73"
+    ],
+    "75": [
+      "75"
+    ],
+    "77": [
+      "77"
+    ],
+    "78": [
+      "781",
+      "787"
+    ],
+    "79": [
+      "791",
+      "797",
+      "798",
+      "799"
+    ],
+    "81": [
+      "81"
+    ],
+    "82": [
+      "82"
+    ],
+    "83": [
+      "83"
+    ],
+    "84": [
+      "84"
+    ],
+    "85": [
+      "85"
+    ],
+    "86": [
+      "86"
+    ],
+    "87": [
+      "87"
+    ],
+    "88": [
+      "88"
+    ],
+    "89": [
+      "89"
+    ]
+  }
+}
