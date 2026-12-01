@@ -193,10 +193,56 @@ def _extraire_comptes(rows, columns):
     return comptes
 
 
+SANS_ENTETE_LIGNES_ANALYSEES = 60
+SANS_ENTETE_MIN_COMPTES = 3
+_NUMERO_COMPTE = re.compile(r"^\d{4,}$")
+
+
+def _texte_numero(value):
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
+    return str(value).strip() if value is not None else ""
+
+
+def _detect_columns_sans_entete(rows):
+    """Balance sans ligne de titres : on ne suppose plus que le numéro de compte est en colonne A
+    ni que les données commencent à la 2e ligne (ce qui faisait perdre le premier compte, ou lire
+    la colonne « classe » comme numéro de compte). La colonne des comptes est celle qui contient le
+    plus de numéros d'au moins 4 chiffres ; le libellé la suit, puis les 6 colonnes de montants
+    (débit/crédit d'ouverture, de mouvement, de clôture)."""
+    echantillon = [row for row in rows[:SANS_ENTETE_LIGNES_ANALYSEES] if row]
+    if not echantillon:
+        return None
+    largeur = max(len(row) for row in echantillon)
+    scores = [
+        sum(1 for row in echantillon if col < len(row) and _NUMERO_COMPTE.match(_texte_numero(row[col])))
+        for col in range(largeur)
+    ]
+    numero_col = max(range(largeur), key=lambda col: scores[col])
+    if scores[numero_col] < SANS_ENTETE_MIN_COMPTES:
+        return None
+    data_start_row = next(
+        index for index, row in enumerate(rows)
+        if row and numero_col < len(row) and _NUMERO_COMPTE.match(_texte_numero(row[numero_col]))
+    )
+    premiere_valeur = numero_col + 2
+    return {
+        "numero": numero_col,
+        "libelle": numero_col + 1,
+        "debitOuverture": premiere_valeur,
+        "creditOuverture": premiere_valeur + 1,
+        "debitMouvement": premiere_valeur + 2,
+        "creditMouvement": premiere_valeur + 3,
+        "debitCloture": premiere_valeur + 4,
+        "creditCloture": premiere_valeur + 5,
+        "dataStartRow": data_start_row,
+    }
+
+
 def parse_balance_file(path):
     rows = _read_rows_xls(path) if path.lower().endswith(".xls") else _read_rows_xlsx(path)
 
-    columns = _detect_columns(rows)
+    columns = _detect_columns(rows) or _detect_columns_sans_entete(rows)
     if columns is None:
         columns = {**FALLBACK_COLUMN_INDEX, "dataStartRow": FALLBACK_DATA_START_ROW}
 

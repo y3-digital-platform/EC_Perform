@@ -101,3 +101,109 @@ ORDRE_COMPTE_DE_RESULTAT = [
 
 # Classes de comptes qui forment le résultat : tout compte de ces classes doit trouver un poste.
 CLASSES_DE_GESTION = ("6", "7", "8")
+
+# ---------------------------------------------------------------------------------------------
+# BILAN (SYSCOHADA révisé, système normal)
+# ---------------------------------------------------------------------------------------------
+
+NATURE_ACTIF = "Actif"
+NATURE_PASSIF = "Passif"
+COLONNE_AMORTISSEMENT = "amortissement"
+
+# Postes de l'actif : brut (comptes de valeur), amortissements et dépréciations (comptes 28, 29,
+# 39, 49, 59), net = brut - amortissements.
+POSTES_ACTIF = [
+    {"ref": "AE", "libelle": "Frais de développement et de prospection"},
+    {"ref": "AF", "libelle": "Brevets, licences, logiciels et droits similaires"},
+    {"ref": "AG", "libelle": "Fonds commercial et droit au bail"},
+    {"ref": "AH", "libelle": "Autres immobilisations incorporelles"},
+    {"ref": "AJ", "libelle": "Terrains"},
+    {"ref": "AK", "libelle": "Bâtiments"},
+    {"ref": "AL", "libelle": "Aménagements, agencements et installations"},
+    {"ref": "AM", "libelle": "Matériel, mobilier et actifs biologiques"},
+    {"ref": "AN", "libelle": "Matériel de transport"},
+    {"ref": "AP", "libelle": "Avances et acomptes versés sur immobilisations"},
+    {"ref": "AR", "libelle": "Titres de participation"},
+    {"ref": "AS", "libelle": "Autres immobilisations financières"},
+    {"ref": "BA", "libelle": "Actif circulant HAO"},
+    {"ref": "BB", "libelle": "Stocks et encours"},
+    {"ref": "BH", "libelle": "Fournisseurs, avances versées"},
+    {"ref": "BI", "libelle": "Clients"},
+    {"ref": "BJ", "libelle": "Autres créances"},
+    {"ref": "BQ", "libelle": "Titres de placement"},
+    {"ref": "BR", "libelle": "Valeurs à encaisser"},
+    {"ref": "BS", "libelle": "Banques, chèques postaux, caisse et assimilés"},
+    {"ref": "BU", "libelle": "Écart de conversion-Actif"},
+]
+
+TOTAUX_ACTIF = [
+    {"ref": "AD", "libelle": "Immobilisations incorporelles", "termes": ["AE", "AF", "AG", "AH"]},
+    {"ref": "AI", "libelle": "Immobilisations corporelles", "termes": ["AJ", "AK", "AL", "AM", "AN"]},
+    {"ref": "AQ", "libelle": "Immobilisations financières", "termes": ["AR", "AS"]},
+    {"ref": "AZ", "libelle": "Total actif immobilisé", "termes": ["AD", "AI", "AP", "AQ"]},
+    {"ref": "BG", "libelle": "Créances et emplois assimilés", "termes": ["BH", "BI", "BJ"]},
+    {"ref": "BK", "libelle": "Total actif circulant", "termes": ["BA", "BB", "BG"]},
+    {"ref": "BT", "libelle": "Total trésorerie-actif", "termes": ["BQ", "BR", "BS"]},
+    {"ref": "BZ", "libelle": "Total général", "termes": ["AZ", "BK", "BT", "BU"]},
+]
+
+ORDRE_ACTIF = [
+    "AD", "AE", "AF", "AG", "AH",
+    "AI", "AJ", "AK", "AL", "AM", "AN",
+    "AP",
+    "AQ", "AR", "AS",
+    "AZ",
+    "BA", "BB", "BG", "BH", "BI", "BJ", "BK",
+    "BQ", "BR", "BS", "BT",
+    "BU",
+    "BZ",
+]
+
+# Postes du passif : montant = solde créditeur (crédit - débit). Il peut être négatif : apporteurs
+# capital non appelé (CB), report à nouveau débiteur (CH), perte (CJ).
+POSTES_PASSIF = [
+    {"ref": "CA", "libelle": "Capital"},
+    {"ref": "CB", "libelle": "Apporteurs capital non appelé (-)"},
+    {"ref": "CD", "libelle": "Primes liées au capital social"},
+    {"ref": "CE", "libelle": "Écarts de réévaluation"},
+    {"ref": "CF", "libelle": "Réserves indisponibles"},
+    {"ref": "CG", "libelle": "Réserves libres"},
+    {"ref": "CH", "libelle": "Report à nouveau (+ ou -)"},
+    {"ref": "CJ", "libelle": "Résultat net de l'exercice (bénéfice + ou perte -)"},
+    {"ref": "CL", "libelle": "Subventions d'investissement"},
+    {"ref": "CM", "libelle": "Provisions réglementées"},
+    {"ref": "DA", "libelle": "Emprunts et dettes financières diverses"},
+    {"ref": "DB", "libelle": "Dettes de location-acquisition"},
+    {"ref": "DC", "libelle": "Provisions pour risques et charges"},
+    {"ref": "DH", "libelle": "Dettes circulantes HAO"},
+    {"ref": "DI", "libelle": "Clients, avances reçues"},
+    {"ref": "DJ", "libelle": "Fournisseurs d'exploitation"},
+    {"ref": "DK", "libelle": "Dettes fiscales et sociales"},
+    {"ref": "DM", "libelle": "Autres dettes"},
+    {"ref": "DN", "libelle": "Provisions pour risques à court terme"},
+    {"ref": "DQ", "libelle": "Banques, crédits d'escompte"},
+    {"ref": "DR", "libelle": "Banques, établissements financiers et crédits de trésorerie"},
+    {"ref": "DV", "libelle": "Écart de conversion-Passif"},
+]
+
+TOTAUX_PASSIF = [
+    {"ref": "CP", "libelle": "Total capitaux propres et ressources assimilées",
+     "termes": ["CA", "CB", "CD", "CE", "CF", "CG", "CH", "CJ", "CL", "CM"]},
+    {"ref": "DD", "libelle": "Total dettes financières et ressources assimilées", "termes": ["DA", "DB", "DC"]},
+    {"ref": "DF", "libelle": "Total ressources stables", "termes": ["CP", "DD"]},
+    {"ref": "DP", "libelle": "Total passif circulant", "termes": ["DH", "DI", "DJ", "DK", "DM", "DN"]},
+    {"ref": "DT", "libelle": "Total trésorerie-passif", "termes": ["DQ", "DR"]},
+    {"ref": "DZ", "libelle": "Total général", "termes": ["DF", "DP", "DT", "DV"]},
+]
+
+ORDRE_PASSIF = [
+    "CA", "CB", "CD", "CE", "CF", "CG", "CH", "CJ", "CL", "CM", "CP",
+    "DA", "DB", "DC", "DD",
+    "DF",
+    "DH", "DI", "DJ", "DK", "DM", "DN", "DP",
+    "DQ", "DR", "DT",
+    "DV",
+    "DZ",
+]
+
+CLASSES_DE_BILAN = ("1", "2", "3", "4", "5")
