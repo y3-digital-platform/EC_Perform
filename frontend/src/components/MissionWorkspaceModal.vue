@@ -11,6 +11,7 @@ import ControlesDetailles from './mission-steps/ControlesDetailles.vue'
 import DecoupageCycles from './mission-steps/DecoupageCycles.vue'
 import EmissionRapport from './mission-steps/EmissionRapport.vue'
 import EnDeveloppement from './mission-steps/EnDeveloppement.vue'
+import EtatsFinanciers from './mission-steps/EtatsFinanciers.vue'
 import GenerationLeads from './mission-steps/GenerationLeads.vue'
 import JustificationSolde from './mission-steps/JustificationSolde.vue'
 import LeadCycle from './mission-steps/LeadCycle.vue'
@@ -82,6 +83,7 @@ const phaseGroups = [
     steps: [
       { id: 'controle-intangibilite', label: "Contrôle d'intangibilité" },
       { id: 'controle-coherence', label: 'Contrôle de cohérence' },
+      { id: 'etats-financiers', label: 'États financiers' },
     ],
   },
   {
@@ -128,6 +130,7 @@ const stepComponents = {
   'ouverture-collecte': OuvertureCollecte,
   'controle-intangibilite': ControleIntangibilite,
   'controle-coherence': ControleCoherence,
+  'etats-financiers': EtatsFinanciers,
   'decoupage-cycles': DecoupageCycles,
   'repartition-cycles': RepartitionCycles,
   'generation-leads': GenerationLeads,
