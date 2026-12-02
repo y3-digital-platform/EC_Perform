@@ -234,6 +234,11 @@ const equilibre = computed(() => {
   return barresCentrees([t.fondsDeRoulement, t.besoinFondsDeRoulement, t.tresorerieNette])
 })
 
+const flux = computed(() => {
+  const f = ind.value?.tresorerie.flux
+  return f ? { ...f, lignes: barresCentrees(f.lignes) } : null
+})
+
 const compositionTresorerie = computed(() => (ind.value ? barresCentrees(ind.value.tresorerie.composition) : []))
 
 const onglets = [
@@ -546,11 +551,49 @@ const onglets = [
             </div>
           </div>
 
-          <div class="mt-5 grid gap-4 lg:grid-cols-2">
-            <div class="rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 p-5">
+          <div class="mt-5 grid items-start gap-4 lg:grid-cols-2">
+            <div v-if="flux" class="rounded-xl border border-gray-200 bg-white p-5">
+              <p class="font-semibold">Flux de trésorerie – {{ anneeN }}</p>
+              <p class="text-xs text-gray-500">
+                Du TFT : trésorerie au 1er janvier {{ montant(flux.tresorerieDebut) }} → au 31 décembre
+                {{ montant(flux.tresorerieFin) }}
+              </p>
+              <div class="mt-4 space-y-4">
+                <div v-for="l in flux.lignes" :key="l.ref">
+                  <p class="mb-1 text-sm" :class="l.ref === 'ZG' ? 'font-semibold' : ''">{{ l.libelle }}</p>
+                  <div
+                    v-for="exercice in avecN1 && l.n1 !== null ? ['n1', 'n'] : ['n']"
+                    :key="exercice"
+                    class="grid grid-cols-[48px_1fr_120px] items-center gap-2 text-sm"
+                  >
+                    <span class="text-xs text-gray-500">{{ exercice === 'n' ? anneeN : anneeN1 }}</span>
+                    <div class="relative h-4 rounded bg-gray-100">
+                      <div class="absolute inset-y-0 left-1/2 w-px bg-gray-400"></div>
+                      <div
+                        class="absolute inset-y-0 rounded"
+                        :class="exercice === 'n' ? ((l.n ?? 0) < 0 ? 'bg-[#e0a100]' : 'bg-[#7cb342]') : 'bg-[#b8c4d2]'"
+                        :style="
+                          (exercice === 'n' ? l.n : l.n1) < 0
+                            ? { right: '50%', width: exercice === 'n' ? l.largeurN : l.largeurN1 }
+                            : { left: '50%', width: exercice === 'n' ? l.largeurN : l.largeurN1 }
+                        "
+                      ></div>
+                    </div>
+                    <span class="text-right tabular-nums" :class="exercice === 'n' ? 'font-semibold' : 'text-gray-500'">
+                      {{ montant(exercice === 'n' ? l.n : l.n1) }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <p v-if="!flux.controle.ok" class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                Écart de {{ montant(flux.controle.ecart) }} entre la trésorerie de fin du TFT et celle du bilan : voir
+                l'onglet TFT de l'étape « États financiers ».
+              </p>
+            </div>
+            <div v-else class="rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 p-5">
               <p class="font-semibold">Tableau des flux de trésorerie (TFT)</p>
               <p class="mt-1 text-sm text-gray-500">
-                Flux opérationnels, d'investissement et de financement : prochaine étape du développement.
+                Non disponible : la balance n'a pas de colonnes d'ouverture et aucune balance N-1 n'est sélectionnée.
               </p>
             </div>
             <div class="rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 p-5">

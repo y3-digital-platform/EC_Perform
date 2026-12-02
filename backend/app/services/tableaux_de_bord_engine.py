@@ -205,6 +205,7 @@ def compute_tresorerie(etats, etats_n1=None):
         return _indicateur(eq[cle], eq1[cle] if eq1 else None, libelle)
 
     return {
+        "flux": _flux_tft(etats.get("tft"), etats_n1.get("tft") if etats_n1 else None),
         "tresorerieNette": ind("tresorerieNette", "Trésorerie nette"),
         "fondsDeRoulement": ind("fondsDeRoulement", "Fonds de roulement"),
         "besoinFondsDeRoulement": ind("besoinFondsDeRoulement", "Besoin en fonds de roulement"),
@@ -212,4 +213,24 @@ def compute_tresorerie(etats, etats_n1=None):
         "delaiClients": {"libelle": "Délai clients (jours)", "n": d["clients"], "n1": d1["clients"] if d1 else None},
         "delaiFournisseurs": {"libelle": "Délai fournisseurs (jours)", "n": d["fournisseurs"], "n1": d1["fournisseurs"] if d1 else None},
         "composition": composition,
+    }
+
+
+FLUX_TFT = ["ZB", "ZC", "ZF", "ZG"]
+
+
+def _flux_tft(tft, tft_n1=None):
+    """Les grands flux du TFT pour le tableau de bord, ou None si le TFT n'est pas disponible."""
+    if not tft or not tft.get("disponible"):
+        return None
+    libelles = {l["ref"]: l["libelle"] for l in tft["lignes"]}
+    v1 = tft_n1["valeurs"] if tft_n1 and tft_n1.get("disponible") else None
+    return {
+        "lignes": [
+            {"ref": ref, "libelle": libelles[ref], "n": tft["valeurs"][ref], "n1": v1[ref] if v1 else None}
+            for ref in FLUX_TFT
+        ],
+        "tresorerieDebut": tft["valeurs"]["ZA"],
+        "tresorerieFin": tft["valeurs"]["ZH"],
+        "controle": tft["controle"],
     }

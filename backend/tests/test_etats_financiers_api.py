@@ -97,3 +97,18 @@ def test_tableaux_de_bord_refuses_au_non_affecte(api, employees, mission_avec_ba
     db.employees.insert_one({"nom": "X", "prenoms": "Y", "grade": "Manager", "email": "x@test.ci", "password_hash": "x"})
     autre = {"Authorization": f"Bearer {create_access_token('x@test.ci')}"}
     assert api.get(f"/missions/{mission_avec_balances}/tableaux-de-bord", headers=autre).status_code == 403
+
+
+def test_tft_renvoye_avec_les_etats(api, employees, mission_avec_balances):
+    r = api.get(f"/missions/{mission_avec_balances}/etats-financiers", headers=employees["assistant"]["headers"])
+    tft = r.json()["etats"]["tft"]
+    # Balances de test sans colonnes d'ouverture : le bilan d'ouverture vient de la balance 2024.
+    assert tft["disponible"] is True and tft["source"] == "n-1"
+    assert tft["valeurs"]["ZA"] == pytest.approx(650)
+    assert tft["controle"]["tresorerieBilan"] == pytest.approx(125)
+
+
+def test_tft_indisponible_sans_ouverture_ni_n_moins1(api, employees, mission_avec_balances):
+    r = api.get(f"/missions/{mission_avec_balances}/tableaux-de-bord", params={"documentIdNMoins1": ""},
+                headers=employees["assistant"]["headers"])
+    assert r.json()["indicateurs"]["tresorerie"]["flux"] is None

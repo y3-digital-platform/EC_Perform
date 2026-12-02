@@ -8,6 +8,7 @@ from app.services.balance_service import _detect_annee, balance_candidates, pars
 from app.services.etats_financiers_engine import compute_etats_financiers
 from app.services.mission_service import get_mission_or_404
 from app.services.tableaux_de_bord_engine import compute_indicateurs
+from app.services.tft_engine import compute_tft
 
 
 def _annee(document):
@@ -42,10 +43,11 @@ def get_etats_financiers(mission_id: str, document_id_n: str | None, document_id
     if document_id_n_moins1 == document_id_n:
         raise HTTPException(status_code=400, detail="Les balances N et N-1 doivent être deux fichiers différents")
 
+    etats_n = compute_etats_financiers(comptes_n)
     resultat = {
         "documentIdN": document_id_n,
         "annee": str(annee_n) if annee_n else document_n.get("description", ""),
-        "etats": compute_etats_financiers(comptes_n),
+        "etats": etats_n,
         "documentIdNMoins1": None,
         "anneeNMoins1": None,
         "etatsNMoins1": None,
@@ -58,6 +60,12 @@ def get_etats_financiers(mission_id: str, document_id_n: str | None, document_id
         resultat["documentIdNMoins1"] = document_id_n_moins1
         resultat["anneeNMoins1"] = str(annee_n_moins1) if annee_n_moins1 else document_n_moins1.get("description", "")
         resultat["etatsNMoins1"] = compute_etats_financiers(comptes_n_moins1)
+        # TFT N-1 : à partir des colonnes d'ouverture de la balance N-1 elle-même.
+        resultat["etatsNMoins1"]["tft"] = compute_tft(comptes_n_moins1)
+    else:
+        comptes_n_moins1 = None
+    # TFT N : colonnes d'ouverture de la balance N, ou à défaut clôture de la balance N-1.
+    etats_n["tft"] = compute_tft(comptes_n, comptes_n_moins1)
     return resultat
 
 
@@ -71,6 +79,7 @@ def get_tableaux_de_bord(mission_id: str, document_id_n: str | None, document_id
         "compteDeResultat": etats["compteDeResultat"]["controle"]["ok"],
         "bilan": etats["bilan"]["controle"]["ok"],
     }
+    # Un écart du TFT est signalé dans l'onglet Trésorerie, sans bloquer les autres indicateurs.
     if etats_n1:
         controles["compteDeResultatNMoins1"] = etats_n1["compteDeResultat"]["controle"]["ok"]
         controles["bilanNMoins1"] = etats_n1["bilan"]["controle"]["ok"]

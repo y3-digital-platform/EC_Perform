@@ -183,13 +183,41 @@ const controles = computed(() => {
         : `${bilan.avertissements.join(' ')} Écart actif - passif : ${montant(bilan.controle.ecart)}.`,
       nonAffectes: bilan.comptesNonAffectes,
     },
+    controleTft.value,
   ]
+})
+
+// Le TFT est reconstitué : son contrôle compare la trésorerie de fin calculée à celle du bilan.
+const controleTft = computed(() => {
+  const tft = etats.value.tft
+  if (!tft?.disponible) {
+    return { titre: 'TFT', ok: false, message: tft?.avertissements.join(' ') ?? 'TFT non disponible.', nonAffectes: [] }
+  }
+  return {
+    titre: 'TFT',
+    ok: tft.controle.ok,
+    message: tft.controle.ok
+      ? `Trésorerie de fin calculée = trésorerie du bilan = ${montant(tft.controle.tresorerieBilan)}.`
+      : `${tft.avertissements.join(' ')} Écart TFT - bilan : ${montant(tft.controle.ecart)}.`,
+    nonAffectes: [],
+  }
+})
+
+// Lignes du TFT avec la valeur N-1 en regard ; les flux nuls sur les deux exercices sont masqués.
+const lignesTft = computed(() => {
+  const tft = etats.value?.tft
+  if (!tft?.disponible) return []
+  const n1 = etatsN1.value?.tft?.disponible ? etatsN1.value.tft.valeurs : {}
+  return tft.lignes
+    .map((l) => ({ ...l, n1: n1[l.ref] ?? null }))
+    .filter((l) => l.type !== 'flux' || nonNul(l.montant) || nonNul(l.n1))
 })
 
 const onglets = [
   { id: 'resultat', label: 'Compte de résultat' },
   { id: 'actif', label: 'Bilan – Actif' },
   { id: 'passif', label: 'Bilan – Passif' },
+  { id: 'tft', label: 'Flux de trésorerie (TFT)' },
 ]
 
 function basculer(cle) {
@@ -257,7 +285,7 @@ function estSolde(ligne) {
       <p v-if="loadingEtats" class="mt-4 text-sm text-gray-400">Calcul des états financiers...</p>
 
       <template v-if="etats && !loadingEtats">
-        <div class="mt-5 grid gap-3 md:grid-cols-2">
+        <div class="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           <div
             v-for="c in controles"
             :key="c.titre"
@@ -423,6 +451,53 @@ function estSolde(ligne) {
             </tbody>
           </table>
         </div>
+
+        <!-- TFT -->
+        <template v-if="onglet === 'tft'">
+          <p v-if="!etats.tft?.disponible" class="mt-4 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-700">
+            {{ etats.tft?.avertissements.join(' ') }}
+          </p>
+          <template v-else>
+            <p class="mt-4 text-xs text-gray-500">
+              TFT reconstitué à partir de la balance (bilan d'ouverture :
+              {{ etats.tft.source === 'ouverture' ? "colonnes d'ouverture de la balance" : 'balance N-1' }}). Les flux
+              d'investissement et de financement viennent des mouvements de l'exercice. À valider par l'auditeur.
+            </p>
+            <div class="mt-3 overflow-x-auto rounded-lg shadow-sm">
+              <table class="w-full text-left text-sm text-[#0d3b56]">
+                <thead>
+                  <tr class="bg-[#0d3b56] text-xs font-semibold uppercase text-white">
+                    <th class="w-16 px-4 py-3">Réf.</th>
+                    <th class="px-4 py-3">Libellé</th>
+                    <th class="px-4 py-3 text-right">Exercice {{ resultat.annee }}</th>
+                    <th v-if="etatsN1?.tft?.disponible" class="px-4 py-3 text-right">Exercice {{ resultat.anneeNMoins1 }}</th>
+                  </tr>
+                </thead>
+                <tbody class="bg-white">
+                  <tr
+                    v-for="ligne in lignesTft"
+                    :key="ligne.ref"
+                    class="border-t border-gray-100"
+                    :class="
+                      ligne.type === 'total'
+                        ? 'bg-[#0d3b56]/10 font-bold'
+                        : ligne.type === 'sous-total'
+                          ? 'bg-[#e2f0e7] font-bold'
+                          : ''
+                    "
+                  >
+                    <td class="px-4 py-2 font-mono text-xs">{{ ligne.ref }}</td>
+                    <td class="px-4 py-2" :class="ligne.type === 'flux' ? 'pl-8' : ''">{{ ligne.libelle }}</td>
+                    <td class="px-4 py-2 text-right tabular-nums">{{ montant(ligne.montant) }}</td>
+                    <td v-if="etatsN1?.tft?.disponible" class="px-4 py-2 text-right tabular-nums text-gray-500">
+                      {{ montant(ligne.n1) }}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </template>
+        </template>
       </template>
     </template>
   </div>
