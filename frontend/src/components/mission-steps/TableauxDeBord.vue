@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 
 const props = defineProps({
   mission: { type: Object, required: true },
@@ -158,6 +158,31 @@ const cartes = computed(() => {
       carteMontant(marges.consommations, null, true),
     ]
   }
+  if (onglet.value === 'budget') {
+    const comparaison = budget.value?.comparaison
+    if (!comparaison) return []
+    const execution = (ref_) => {
+      const s = comparaison.synthese[ref_]
+      return {
+        libelle: `${s.libelle} réalisé`,
+        valeur: pourcent(s.execution),
+        variation: null,
+        sous: `du budget · ${montant(s.realise)} sur ${montant(s.budget)}`,
+      }
+    }
+    const depassements = comparaison.postesEnDepassement
+    return [
+      execution('XB'),
+      execution('XD'),
+      execution('XI'),
+      {
+        libelle: 'Postes de charges en dépassement',
+        valeur: String(depassements.length),
+        variation: null,
+        sous: depassements.length ? depassements.join(', ') : 'Aucun',
+      },
+    ]
+  }
   if (onglet.value === 'tresorerie') {
     const t = ind.value.tresorerie
     const jours = (v) => (v === null || v === undefined ? 'n.s.' : `${Math.round(v)} j`)
@@ -241,12 +266,152 @@ const flux = computed(() => {
 
 const compositionTresorerie = computed(() => (ind.value ? barresCentrees(ind.value.tresorerie.composition) : []))
 
+// ------------------------------------------------------------------ Budget
+const budget = ref(null)
+const budgetLoading = ref(false)
+const budgetError = ref('')
+const saisieOuverte = ref(false)
+const saisie = ref({})
+const saving = ref(false)
+const importAvertissements = ref([])
+const fichierImport = ref(null)
+
+async function fetchBudget() {
+  budgetLoading.value = true
+  budgetError.value = ''
+  try {
+    const params = new URLSearchParams()
+    if (selectedN.value) params.set('documentIdN', selectedN.value)
+    const response = await fetch(`${apiUrl}/missions/${props.mission.id}/budget?${params}`, { headers: authHeaders() })
+    const data = await response.json()
+    if (!response.ok) {
+      budgetError.value = data.detail ?? 'Une erreur est survenue.'
+      return
+    }
+    budget.value = data
+  } catch {
+    budgetError.value = 'Impossible de contacter le serveur.'
+  } finally {
+    budgetLoading.value = false
+  }
+}
+
+// Le budget est chargé quand on ouvre l'onglet, puis à chaque changement de balance N.
+watch(onglet, (valeur) => {
+  if (valeur === 'budget' && !budget.value) fetchBudget()
+})
+watch(selectedN, () => {
+  if (onglet.value === 'budget') fetchBudget()
+})
+
+const budgetVide = computed(() => !budget.value || !Object.keys(budget.value.budget.postes).length)
+
+function ouvrirSaisie(postes = budget.value?.budget.postes ?? {}) {
+  saisie.value = Object.fromEntries(
+    (budget.value?.postesReferentiel ?? []).map((p) => [p.ref, postes[p.ref] ?? '']),
+  )
+  saisieOuverte.value = true
+}
+
+function annulerSaisie() {
+  saisieOuverte.value = false
+  importAvertissements.value = []
+}
+
+async function enregistrerBudget() {
+  saving.value = true
+  budgetError.value = ''
+  try {
+    const postes = Object.fromEntries(
+      Object.entries(saisie.value).map(([ref, v]) => [ref, v === '' || v === null ? null : Number(v)]),
+    )
+    const response = await fetch(`${apiUrl}/missions/${props.mission.id}/budget`, {
+      method: 'PUT',
+      headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ postes }),
+    })
+    const data = await response.json()
+    if (!response.ok) {
+      budgetError.value = data.detail ?? 'Une erreur est survenue.'
+      return
+    }
+    saisieOuverte.value = false
+    importAvertissements.value = []
+    await fetchBudget()
+  } catch {
+    budgetError.value = 'Impossible de contacter le serveur.'
+  } finally {
+    saving.value = false
+  }
+}
+
+async function telechargerModele() {
+  budgetError.value = ''
+  try {
+    const response = await fetch(`${apiUrl}/missions/${props.mission.id}/budget/modele`, { headers: authHeaders() })
+    if (!response.ok) {
+      budgetError.value = 'Le modèle n\'a pas pu être téléchargé.'
+      return
+    }
+    const url = URL.createObjectURL(await response.blob())
+    const lien = document.createElement('a')
+    lien.href = url
+    lien.download = 'modele_budget.xlsx'
+    lien.click()
+    URL.revokeObjectURL(url)
+  } catch {
+    budgetError.value = 'Impossible de contacter le serveur.'
+  }
+}
+
+// L'import ne fait que remplir le formulaire : rien n'est enregistré avant « Enregistrer ».
+async function importerExcel(event) {
+  const fichier = event.target.files?.[0]
+  event.target.value = ''
+  if (!fichier) return
+  budgetError.value = ''
+  const formData = new FormData()
+  formData.append('fichier', fichier)
+  try {
+    const response = await fetch(`${apiUrl}/missions/${props.mission.id}/budget/import`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: formData,
+    })
+    const data = await response.json()
+    if (!response.ok) {
+      budgetError.value = data.detail ?? 'Le fichier n\'a pas pu être lu.'
+      return
+    }
+    ouvrirSaisie(data.postes)
+    importAvertissements.value = [
+      `${Object.keys(data.postes).length} poste(s) lu(s) dans « ${fichier.name} ». Vérifiez puis enregistrez.`,
+      ...data.avertissements,
+    ]
+  } catch {
+    budgetError.value = 'Impossible de contacter le serveur.'
+  }
+}
+
+const STATUTS = {
+  favorable: { label: 'Favorable', classe: 'bg-emerald-50 text-emerald-700' },
+  defavorable: { label: 'Défavorable', classe: 'bg-red-50 text-red-600' },
+  depassement: { label: 'Dépassement', classe: 'bg-amber-50 text-amber-800' },
+  conforme: { label: 'Conforme', classe: 'bg-gray-100 text-gray-500' },
+  non_budgete: { label: 'Non budgété', classe: 'bg-gray-100 text-gray-400' },
+}
+
+const dateMaj = computed(() => {
+  const iso = budget.value?.budget.misAJourLe
+  return iso ? new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
+})
+
 const onglets = [
   { id: 'activite', label: 'Activité' },
   { id: 'marges', label: 'Marges' },
   { id: 'rentabilite', label: 'Rentabilité' },
   { id: 'tresorerie', label: 'Trésorerie' },
-  { id: 'budget', label: 'Budget', bientot: true },
+  { id: 'budget', label: 'Budget' },
 ]
 </script>
 
@@ -603,6 +768,159 @@ const onglets = [
               </p>
             </div>
           </div>
+        </template>
+
+        <!-- BUDGET -->
+        <template v-if="onglet === 'budget'">
+          <p v-if="budgetLoading" class="mt-4 text-sm text-gray-400">Chargement du budget...</p>
+          <p v-if="budgetError" class="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{{ budgetError }}</p>
+
+          <input ref="fichierImport" type="file" accept=".xlsx" class="hidden" @change="importerExcel" />
+
+          <template v-if="budget && !budgetLoading">
+            <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <p class="text-sm text-gray-500">
+                <template v-if="!budgetVide">
+                  Budget {{ budget.annee ?? '' }} saisi par l'équipe Y3<template v-if="budget.budget.misAJourPar">
+                    · mis à jour le {{ dateMaj }} par {{ budget.budget.misAJourPar }}</template>
+                </template>
+                <template v-else>Aucun budget n'a encore été saisi pour cette mission.</template>
+              </p>
+              <div v-if="!saisieOuverte" class="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  class="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold hover:bg-gray-50"
+                  @click="telechargerModele"
+                >
+                  Télécharger le modèle Excel
+                </button>
+                <button
+                  type="button"
+                  class="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold hover:bg-gray-50"
+                  @click="fichierImport.click()"
+                >
+                  Importer un Excel
+                </button>
+                <button
+                  type="button"
+                  class="rounded-lg bg-[#0d3b56] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0a2f45]"
+                  @click="ouvrirSaisie()"
+                >
+                  {{ budgetVide ? 'Saisir le budget' : 'Modifier le budget' }}
+                </button>
+              </div>
+            </div>
+
+            <!-- Saisie -->
+            <div v-if="saisieOuverte" class="mt-4 rounded-xl border border-gray-200 bg-white p-5">
+              <p class="font-semibold">Budget annuel par poste du compte de résultat (FCFA)</p>
+              <p class="text-xs text-gray-500">
+                Laissez vide un poste non budgété. Les soldes (marge, valeur ajoutée, EBE, résultat…) sont recalculés.
+              </p>
+              <ul
+                v-if="importAvertissements.length"
+                class="mt-3 space-y-1 rounded-lg bg-[#f3f9ec] px-4 py-3 text-xs text-[#0d3b56]"
+              >
+                <li v-for="a in importAvertissements" :key="a">{{ a }}</li>
+              </ul>
+              <div class="mt-4 grid gap-x-6 gap-y-2 md:grid-cols-2">
+                <label
+                  v-for="p in budget.postesReferentiel"
+                  :key="p.ref"
+                  :for="`budget-${p.ref}`"
+                  class="grid grid-cols-[34px_1fr_150px] items-center gap-2 text-sm"
+                >
+                  <span class="font-mono text-xs text-gray-500">{{ p.ref }}</span>
+                  <span :class="p.nature === 'charge' ? 'text-gray-600' : ''">{{ p.libelle }}</span>
+                  <input
+                    :id="`budget-${p.ref}`"
+                    v-model="saisie[p.ref]"
+                    type="number"
+                    step="any"
+                    class="rounded-lg border border-gray-200 px-3 py-1.5 text-right tabular-nums outline-none focus:ring-2 focus:ring-[#7cb342]"
+                  />
+                </label>
+              </div>
+              <div class="mt-5 flex flex-wrap justify-end gap-2">
+                <button
+                  type="button"
+                  class="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold hover:bg-gray-50"
+                  @click="annulerSaisie"
+                >
+                  Annuler
+                </button>
+                <button
+                  type="button"
+                  :disabled="saving"
+                  class="rounded-lg bg-[#7cb342] px-4 py-2 text-sm font-semibold text-white hover:bg-[#6a9c36] disabled:opacity-60"
+                  @click="enregistrerBudget"
+                >
+                  {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+                </button>
+              </div>
+            </div>
+
+            <!-- Comparaison -->
+            <p
+              v-if="!budgetVide && !budget.comparaison && !saisieOuverte"
+              class="mt-4 rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-500"
+            >
+              Aucune balance déposée : la comparaison au réalisé apparaîtra dès qu'une balance sera disponible.
+            </p>
+            <div v-if="budget.comparaison && !saisieOuverte" class="mt-4 overflow-x-auto rounded-xl border border-gray-200 bg-white">
+              <div class="px-5 pb-3 pt-5">
+                <p class="font-semibold">Budget contre réalisé – {{ budget.annee }}</p>
+                <p class="text-xs text-gray-500">Réalisé issu de la balance · budget saisi dans EC Perform</p>
+              </div>
+              <table class="w-full min-w-[760px] text-left text-sm">
+                <thead>
+                  <tr class="border-y border-gray-200 bg-gray-50 text-xs font-semibold text-gray-500">
+                    <th class="w-14 px-4 py-2.5">Réf.</th>
+                    <th class="px-4 py-2.5">Poste</th>
+                    <th class="px-4 py-2.5 text-right">Budget</th>
+                    <th class="px-4 py-2.5 text-right">Réalisé</th>
+                    <th class="px-4 py-2.5 text-right">Écart</th>
+                    <th class="px-4 py-2.5 text-right">Écart %</th>
+                    <th class="px-4 py-2.5">Exécution</th>
+                    <th class="px-4 py-2.5">Statut</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="l in budget.comparaison.lignes"
+                    :key="l.ref"
+                    class="border-t border-gray-100"
+                    :class="l.type === 'solde' ? 'bg-[#e2f0e7] font-semibold' : ''"
+                  >
+                    <td class="px-4 py-2 font-mono text-xs">{{ l.ref }}</td>
+                    <td class="px-4 py-2">{{ l.libelle }}</td>
+                    <td class="px-4 py-2 text-right tabular-nums">{{ montant(l.budget) }}</td>
+                    <td class="px-4 py-2 text-right tabular-nums">{{ montant(l.realise) }}</td>
+                    <td class="px-4 py-2 text-right tabular-nums">{{ montant(l.ecart) }}</td>
+                    <td class="px-4 py-2 text-right tabular-nums">{{ variationTexte(l.ecartPourcent) || 'n.s.' }}</td>
+                    <td class="px-4 py-2">
+                      <div v-if="l.execution !== null" class="flex items-center gap-2">
+                        <div class="h-2 w-24 overflow-hidden rounded bg-gray-100">
+                          <div
+                            class="h-full"
+                            :class="l.statut === 'depassement' ? 'bg-[#e0a100]' : 'bg-[#7cb342]'"
+                            :style="{ width: `${Math.min(Math.abs(l.execution), 1) * 100}%` }"
+                          ></div>
+                        </div>
+                        <span class="text-xs tabular-nums text-gray-500">{{ pourcent(l.execution) }}</span>
+                      </div>
+                      <span v-else class="text-xs text-gray-400">non budgété</span>
+                    </td>
+                    <td class="px-4 py-2">
+                      <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold" :class="STATUTS[l.statut].classe">
+                        {{ STATUTS[l.statut].label }}
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </template>
         </template>
       </template>
     </template>

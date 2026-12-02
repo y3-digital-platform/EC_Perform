@@ -112,3 +112,65 @@ def test_tft_indisponible_sans_ouverture_ni_n_moins1(api, employees, mission_ave
     r = api.get(f"/missions/{mission_avec_balances}/tableaux-de-bord", params={"documentIdNMoins1": ""},
                 headers=employees["assistant"]["headers"])
     assert r.json()["indicateurs"]["tresorerie"]["flux"] is None
+
+
+# ---------------------------------------------------------------------------------------------
+# BUDGET
+# ---------------------------------------------------------------------------------------------
+
+
+def test_budget_vide_puis_enregistre_et_compare(api, employees, mission_avec_balances):
+    url = f"/missions/{mission_avec_balances}/budget"
+    h = employees["assistant"]["headers"]
+    vide = api.get(url, headers=h).json()
+    assert vide["budget"]["postes"] == {} and vide["comparaison"] is None
+    assert len(vide["postesReferentiel"]) == 33
+
+    r = api.put(url, json={"postes": {"TA": 1850, "RA": 1280, "RK": 400, "RH": None}}, headers=h)
+    assert r.status_code == 200
+    assert r.json()["postes"] == {"TA": 1850, "RA": 1280, "RK": 400}
+    assert r.json()["misAJourPar"]
+
+    data = api.get(url, headers=h).json()
+    assert data["annee"] == "2025"
+    lignes = {l["ref"]: l for l in data["comparaison"]["lignes"]}
+    assert lignes["RK"]["realise"] == pytest.approx(410)
+    assert lignes["RK"]["statut"] == "depassement"
+
+
+def test_budget_refuse_un_solde(api, employees, mission_avec_balances):
+    r = api.put(f"/missions/{mission_avec_balances}/budget", json={"postes": {"XI": 100}},
+                headers=employees["assistant"]["headers"])
+    assert r.status_code == 400
+    assert "solde" in r.json()["detail"]
+
+
+def test_modele_puis_import(api, employees, mission_avec_balances):
+    h = employees["assistant"]["headers"]
+    api.put(f"/missions/{mission_avec_balances}/budget", json={"postes": {"TA": 1000}}, headers=h)
+    modele = api.get(f"/missions/{mission_avec_balances}/budget/modele", headers=h)
+    assert modele.status_code == 200
+    assert "spreadsheetml" in modele.headers["content-type"]
+    r = api.post(f"/missions/{mission_avec_balances}/budget/import", headers=h,
+                 files={"fichier": ("budget.xlsx", modele.content)})
+    assert r.status_code == 200
+    assert r.json()["postes"] == {"TA": 1000.0}
+    # L'import n'enregistre rien : le budget enregistré est inchangé.
+    assert api.get(f"/missions/{mission_avec_balances}/budget", headers=h).json()["budget"]["postes"] == {"TA": 1000}
+
+
+def test_import_fichier_illisible(api, employees, mission_avec_balances):
+    r = api.post(f"/missions/{mission_avec_balances}/budget/import", headers=employees["assistant"]["headers"],
+                 files={"fichier": ("budget.xlsx", b"pas un excel")})
+    assert r.status_code == 400
+
+
+def test_budget_sans_balance(api, employees, mission):
+    data = api.get(f"/missions/{mission}/budget", headers=employees["assistant"]["headers"]).json()
+    assert data["comparaison"] is None and data["documentIdN"] is None
+
+
+def test_budget_refuse_au_non_affecte(api, employees, mission_avec_balances):
+    db.employees.insert_one({"nom": "X", "prenoms": "Y", "grade": "Manager", "email": "x@test.ci", "password_hash": "x"})
+    autre = {"Authorization": f"Bearer {create_access_token('x@test.ci')}"}
+    assert api.put(f"/missions/{mission_avec_balances}/budget", json={"postes": {"TA": 1}}, headers=autre).status_code == 403
