@@ -7,6 +7,7 @@ from fastapi import HTTPException
 from app.services.balance_service import _detect_annee, balance_candidates, parse_balance_document
 from app.services.etats_financiers_engine import compute_etats_financiers
 from app.services.mission_service import get_mission_or_404
+from app.services.tableaux_de_bord_engine import compute_indicateurs
 
 
 def _annee(document):
@@ -58,3 +59,26 @@ def get_etats_financiers(mission_id: str, document_id_n: str | None, document_id
         resultat["anneeNMoins1"] = str(annee_n_moins1) if annee_n_moins1 else document_n_moins1.get("description", "")
         resultat["etatsNMoins1"] = compute_etats_financiers(comptes_n_moins1)
     return resultat
+
+
+def get_tableaux_de_bord(mission_id: str, document_id_n: str | None, document_id_n_moins1: str | None):
+    """Indicateurs des tableaux de bord, calculés sur les mêmes états financiers que l'écran
+    « États financiers ». Les contrôles sont renvoyés avec : un tableau de bord bâti sur une balance
+    déséquilibrée ou incomplète doit le dire."""
+    resultat = get_etats_financiers(mission_id, document_id_n, document_id_n_moins1)
+    etats, etats_n1 = resultat["etats"], resultat["etatsNMoins1"]
+    controles = {
+        "compteDeResultat": etats["compteDeResultat"]["controle"]["ok"],
+        "bilan": etats["bilan"]["controle"]["ok"],
+    }
+    if etats_n1:
+        controles["compteDeResultatNMoins1"] = etats_n1["compteDeResultat"]["controle"]["ok"]
+        controles["bilanNMoins1"] = etats_n1["bilan"]["controle"]["ok"]
+    return {
+        "documentIdN": resultat["documentIdN"],
+        "annee": resultat["annee"],
+        "documentIdNMoins1": resultat["documentIdNMoins1"],
+        "anneeNMoins1": resultat["anneeNMoins1"],
+        "controles": controles,
+        "indicateurs": compute_indicateurs(etats, etats_n1),
+    }

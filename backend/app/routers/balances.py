@@ -40,3 +40,14 @@ def get_etats_financiers(
     """Compte de résultat et bilan SYSCOHADA révisé de la balance N (et de N-1 si disponible).
     documentIdNMoins1="" : pas de comparaison avec N-1."""
     return etats_financiers_service.get_etats_financiers(mission_id, documentIdN, documentIdNMoins1)
+
+
+@router.get("/tableaux-de-bord")
+def get_tableaux_de_bord(
+    mission_id: str,
+    documentIdN: str | None = None,
+    documentIdNMoins1: str | None = None,
+    employee=Depends(get_current_employee),
+):
+    """Indicateurs Activité, Marges et Rentabilité de la balance N (et de N-1 si disponible)."""
+    return etats_financiers_service.get_tableaux_de_bord(mission_id, documentIdN, documentIdNMoins1)

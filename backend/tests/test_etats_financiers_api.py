@@ -79,3 +79,21 @@ def test_refuse_au_non_affecte(api, employees, mission_avec_balances):
     db.employees.insert_one({"nom": "X", "prenoms": "Y", "grade": "Manager", "email": "x@test.ci", "password_hash": "x"})
     autre = {"Authorization": f"Bearer {create_access_token('x@test.ci')}"}
     assert api.get(f"/missions/{mission_avec_balances}/etats-financiers", headers=autre).status_code == 403
+
+
+def test_tableaux_de_bord(api, employees, mission_avec_balances):
+    r = api.get(f"/missions/{mission_avec_balances}/tableaux-de-bord", headers=employees["assistant"]["headers"])
+    assert r.status_code == 200
+    data = r.json()
+    assert (data["annee"], data["anneeNMoins1"]) == ("2025", "2024")
+    assert all(data["controles"].values())
+    i = data["indicateurs"]
+    assert i["activite"]["chiffreAffaires"]["n"] == pytest.approx(2500)
+    assert i["marges"]["valeurAjoutee"]["n"] == pytest.approx(780)
+    assert i["rentabilite"]["resultatNet"]["n1"] == pytest.approx(50)
+
+
+def test_tableaux_de_bord_refuses_au_non_affecte(api, employees, mission_avec_balances):
+    db.employees.insert_one({"nom": "X", "prenoms": "Y", "grade": "Manager", "email": "x@test.ci", "password_hash": "x"})
+    autre = {"Authorization": f"Bearer {create_access_token('x@test.ci')}"}
+    assert api.get(f"/missions/{mission_avec_balances}/tableaux-de-bord", headers=autre).status_code == 403
