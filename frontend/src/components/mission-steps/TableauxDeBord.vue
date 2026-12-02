@@ -158,6 +158,23 @@ const cartes = computed(() => {
       carteMontant(marges.consommations, null, true),
     ]
   }
+  if (onglet.value === 'tresorerie') {
+    const t = ind.value.tresorerie
+    const jours = (v) => (v === null || v === undefined ? 'n.s.' : `${Math.round(v)} j`)
+    return [
+      carteMontant(t.tresorerieNette),
+      carteMontant(t.fondsDeRoulement),
+      carteMontant(t.besoinFondsDeRoulement, null, true),
+      {
+        libelle: 'Délais clients / fournisseurs',
+        valeur: `${jours(t.delaiClients.n)} / ${jours(t.delaiFournisseurs.n)}`,
+        variation: null,
+        sous: avecN1.value
+          ? `${anneeN1.value} : ${jours(t.delaiClients.n1)} / ${jours(t.delaiFournisseurs.n1)}`
+          : 'Sur montants hors taxes',
+      },
+    ]
+  }
   return [
     carteMontant(rentabilite.ebe),
     carteMontant(rentabilite.resultatExploitation),
@@ -204,11 +221,26 @@ const tauxRentabilite = computed(() => {
   return taux.map((t) => ({ ...t, hauteurN: hauteur(t.n), hauteurN1: hauteur(t.n1) }))
 })
 
+// Barres de part et d'autre d'un axe : à gauche les valeurs négatives, à droite les positives.
+function barresCentrees(lignes) {
+  const max = Math.max(...lignes.flatMap((l) => [Math.abs(l.n ?? 0), Math.abs(l.n1 ?? 0)]), 1)
+  const demi = (v) => `${(Math.abs(v ?? 0) / max) * 50}%`
+  return lignes.map((l) => ({ ...l, largeurN: demi(l.n), largeurN1: demi(l.n1) }))
+}
+
+const equilibre = computed(() => {
+  if (!ind.value) return []
+  const t = ind.value.tresorerie
+  return barresCentrees([t.fondsDeRoulement, t.besoinFondsDeRoulement, t.tresorerieNette])
+})
+
+const compositionTresorerie = computed(() => (ind.value ? barresCentrees(ind.value.tresorerie.composition) : []))
+
 const onglets = [
   { id: 'activite', label: 'Activité' },
   { id: 'marges', label: 'Marges' },
   { id: 'rentabilite', label: 'Rentabilité' },
-  { id: 'tresorerie', label: 'Trésorerie', bientot: true },
+  { id: 'tresorerie', label: 'Trésorerie' },
   { id: 'budget', label: 'Budget', bientot: true },
 ]
 </script>
@@ -435,6 +467,100 @@ const onglets = [
             </p>
           </div>
         </div>
+
+        <!-- TRÉSORERIE -->
+        <template v-if="onglet === 'tresorerie'">
+          <div class="mt-5 grid gap-4 lg:grid-cols-2">
+            <div class="rounded-xl border border-gray-200 bg-white p-5">
+              <p class="font-semibold">Équilibre financier</p>
+              <p class="text-xs text-gray-500">Trésorerie nette = fonds de roulement − besoin en fonds de roulement</p>
+              <div class="mt-4 space-y-4">
+                <div v-for="l in equilibre" :key="l.libelle">
+                  <p class="mb-1 text-sm font-semibold">{{ l.libelle }}</p>
+                  <div
+                    v-for="exercice in avecN1 ? ['n1', 'n'] : ['n']"
+                    :key="exercice"
+                    class="grid grid-cols-[48px_1fr_120px] items-center gap-2 text-sm"
+                  >
+                    <span class="text-xs text-gray-500">{{ exercice === 'n' ? anneeN : anneeN1 }}</span>
+                    <div class="relative h-4 rounded bg-gray-100">
+                      <div class="absolute inset-y-0 left-1/2 w-px bg-gray-400"></div>
+                      <div
+                        class="absolute inset-y-0 rounded"
+                        :class="exercice === 'n' ? ((l.n ?? 0) < 0 ? 'bg-red-500' : 'bg-[#0d3b56]') : 'bg-[#b8c4d2]'"
+                        :style="
+                          (exercice === 'n' ? l.n : l.n1) < 0
+                            ? { right: '50%', width: exercice === 'n' ? l.largeurN : l.largeurN1 }
+                            : { left: '50%', width: exercice === 'n' ? l.largeurN : l.largeurN1 }
+                        "
+                      ></div>
+                    </div>
+                    <span class="text-right tabular-nums" :class="exercice === 'n' ? 'font-semibold' : 'text-gray-500'">
+                      {{ montant(exercice === 'n' ? l.n : l.n1) }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <p v-if="Math.abs(ind.tresorerie.ecartsConversion.n) >= 0.5" class="mt-3 text-xs text-gray-500">
+                Écarts de conversion (actif − passif) : {{ montant(ind.tresorerie.ecartsConversion.n) }}, à ajouter à la
+                trésorerie nette pour retrouver FR − BFR.
+              </p>
+            </div>
+
+            <div class="rounded-xl border border-gray-200 bg-white p-5">
+              <p class="font-semibold">Composition de la trésorerie</p>
+              <p class="text-xs text-gray-500">Disponibilités à droite, concours bancaires (découverts, escompte) à gauche</p>
+              <div class="mt-4 space-y-4">
+                <div v-for="l in compositionTresorerie" :key="l.ref">
+                  <p class="mb-1 text-sm">{{ l.libelle }}</p>
+                  <div
+                    v-for="exercice in avecN1 ? ['n1', 'n'] : ['n']"
+                    :key="exercice"
+                    class="grid grid-cols-[48px_1fr_120px] items-center gap-2 text-sm"
+                  >
+                    <span class="text-xs text-gray-500">{{ exercice === 'n' ? anneeN : anneeN1 }}</span>
+                    <div class="relative h-4 rounded bg-gray-100">
+                      <div class="absolute inset-y-0 left-1/2 w-px bg-gray-400"></div>
+                      <div
+                        class="absolute inset-y-0 rounded"
+                        :class="exercice === 'n' ? (l.sens === 'passif' ? 'bg-[#e0a100]' : 'bg-[#7cb342]') : 'bg-[#b8c4d2]'"
+                        :style="
+                          (exercice === 'n' ? l.n : l.n1) < 0
+                            ? { right: '50%', width: exercice === 'n' ? l.largeurN : l.largeurN1 }
+                            : { left: '50%', width: exercice === 'n' ? l.largeurN : l.largeurN1 }
+                        "
+                      ></div>
+                    </div>
+                    <span class="text-right tabular-nums" :class="exercice === 'n' ? 'font-semibold' : 'text-gray-500'">
+                      {{ montant(exercice === 'n' ? l.n : l.n1) }}
+                    </span>
+                  </div>
+                </div>
+                <p v-if="!compositionTresorerie.length" class="text-sm text-gray-500">Aucun compte de trésorerie.</p>
+              </div>
+              <p class="mt-4 rounded-lg border border-[#cfe6b8] bg-[#f3f9ec] px-3 py-2.5 text-xs leading-relaxed">
+                <span class="font-bold">Délais :</span> clients nets ÷ chiffre d'affaires × 360 ; fournisseurs
+                d'exploitation ÷ (achats + transports + services extérieurs) × 360. Montants hors taxes : la TVA n'est
+                pas connue à partir de la balance.
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-5 grid gap-4 lg:grid-cols-2">
+            <div class="rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 p-5">
+              <p class="font-semibold">Tableau des flux de trésorerie (TFT)</p>
+              <p class="mt-1 text-sm text-gray-500">
+                Flux opérationnels, d'investissement et de financement : prochaine étape du développement.
+              </p>
+            </div>
+            <div class="rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 p-5">
+              <p class="font-semibold">Évolution mensuelle de la trésorerie</p>
+              <p class="mt-1 text-sm text-gray-500">
+                Disponible si les clients fournissent des balances mensuelles.
+              </p>
+            </div>
+          </div>
+        </template>
       </template>
     </template>
   </div>

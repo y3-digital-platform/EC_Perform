@@ -133,4 +133,83 @@ def compute_indicateurs(etats, etats_n1=None):
         ],
     }
 
-    return {"activite": activite, "marges": marges, "rentabilite": rentabilite}
+    return {
+        "activite": activite,
+        "marges": marges,
+        "rentabilite": rentabilite,
+        "tresorerie": compute_tresorerie(etats, etats_n1),
+    }
+
+
+# Achats et services consommés pris pour le délai fournisseurs (montants HT du compte de résultat).
+ACHATS_FOURNISSEURS = ["RA", "RC", "RE", "RG", "RH"]
+JOURS = 360
+
+
+def equilibre_financier(etats):
+    """Fonds de roulement, besoin en fonds de roulement et trésorerie nette, à partir du bilan.
+
+    FR = ressources stables (DF) - actif immobilisé net (AZ)
+    BFR = actif circulant net (BK) - passif circulant (DP)
+    TN = trésorerie-actif (BT) - trésorerie-passif (DT)
+    FR - BFR = TN + écart de conversion-actif (BU) - écart de conversion-passif (DV) : les écarts
+    de conversion sont renvoyés à part pour que l'égalité se vérifie toujours."""
+    actif = etats["bilan"]["valeursActif"]
+    passif = etats["bilan"]["valeursPassif"]
+    return {
+        "fondsDeRoulement": passif["DF"] - actif["AZ"]["net"],
+        "besoinFondsDeRoulement": actif["BK"]["net"] - passif["DP"],
+        "tresorerieNette": actif["BT"]["net"] - passif["DT"],
+        "ecartsConversion": actif["BU"]["net"] - passif["DV"],
+    }
+
+
+def delais(etats):
+    """Délais moyens en jours, sur montants HT (la TVA n'est pas connue à partir de la balance) :
+    clients nets / chiffre d'affaires x 360 ; fournisseurs / achats et services extérieurs x 360."""
+    actif = etats["bilan"]["valeursActif"]
+    passif = etats["bilan"]["valeursPassif"]
+    cr = etats["compteDeResultat"]["valeurs"]
+    achats = _somme(cr, ACHATS_FOURNISSEURS)
+    jours_clients = ratio(actif["BI"]["net"], cr["XB"])
+    jours_fournisseurs = ratio(passif["DJ"], achats)
+    return {
+        "clients": jours_clients * JOURS if jours_clients is not None else None,
+        "fournisseurs": jours_fournisseurs * JOURS if jours_fournisseurs is not None else None,
+    }
+
+
+def compute_tresorerie(etats, etats_n1=None):
+    eq = equilibre_financier(etats)
+    eq1 = equilibre_financier(etats_n1) if etats_n1 else None
+    d = delais(etats)
+    d1 = delais(etats_n1) if etats_n1 else None
+    actif = etats["bilan"]["valeursActif"]
+    passif = etats["bilan"]["valeursPassif"]
+    actif1 = etats_n1["bilan"]["valeursActif"] if etats_n1 else None
+    passif1 = etats_n1["bilan"]["valeursPassif"] if etats_n1 else None
+    libelles_actif = {l["ref"]: l["libelle"] for l in etats["bilan"]["actif"]}
+    libelles_passif = {l["ref"]: l["libelle"] for l in etats["bilan"]["passif"]}
+
+    composition = []
+    for ref in ("BQ", "BR", "BS"):
+        n, n1 = actif[ref]["net"], actif1[ref]["net"] if actif1 else None
+        if abs(n) >= SEUIL or (n1 is not None and abs(n1) >= SEUIL):
+            composition.append({"ref": ref, "libelle": libelles_actif[ref], "n": n, "n1": n1, "sens": "actif"})
+    for ref in ("DQ", "DR"):
+        n, n1 = passif[ref], passif1[ref] if passif1 else None
+        if abs(n) >= SEUIL or (n1 is not None and abs(n1) >= SEUIL):
+            composition.append({"ref": ref, "libelle": libelles_passif[ref], "n": -n, "n1": -n1 if n1 is not None else None, "sens": "passif"})
+
+    def ind(cle, libelle):
+        return _indicateur(eq[cle], eq1[cle] if eq1 else None, libelle)
+
+    return {
+        "tresorerieNette": ind("tresorerieNette", "Trésorerie nette"),
+        "fondsDeRoulement": ind("fondsDeRoulement", "Fonds de roulement"),
+        "besoinFondsDeRoulement": ind("besoinFondsDeRoulement", "Besoin en fonds de roulement"),
+        "ecartsConversion": {"n": eq["ecartsConversion"], "n1": eq1["ecartsConversion"] if eq1 else None},
+        "delaiClients": {"libelle": "Délai clients (jours)", "n": d["clients"], "n1": d1["clients"] if d1 else None},
+        "delaiFournisseurs": {"libelle": "Délai fournisseurs (jours)", "n": d["fournisseurs"], "n1": d1["fournisseurs"] if d1 else None},
+        "composition": composition,
+    }

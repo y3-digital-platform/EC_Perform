@@ -85,3 +85,42 @@ def test_balance_apres_affectation_sans_compte_de_resultat():
     assert i["activite"]["chiffreAffaires"]["n"] == pytest.approx(0)
     assert i["activite"]["composantes"] == []
     assert i["marges"]["tauxValeurAjoutee"]["n"] is None
+
+
+# ---------------------------------------------------------------------------------------------
+# TRÉSORERIE (bilan SAVEDO 2025 : FR = 1128 - 645, BFR = 728 - 370, TN = 185 - 60)
+# ---------------------------------------------------------------------------------------------
+
+
+def test_equilibre_financier(indicateurs):
+    t = indicateurs["tresorerie"]
+    assert t["fondsDeRoulement"]["n"] == pytest.approx(483)
+    assert t["besoinFondsDeRoulement"]["n"] == pytest.approx(358)
+    assert t["tresorerieNette"]["n"] == pytest.approx(125)
+    # FR - BFR = TN (pas d'écart de conversion ici)
+    assert t["fondsDeRoulement"]["n"] - t["besoinFondsDeRoulement"]["n"] == pytest.approx(t["tresorerieNette"]["n"])
+    assert t["tresorerieNette"]["n1"] == pytest.approx(650)
+
+
+def test_equilibre_avec_ecarts_de_conversion():
+    balance = BALANCE_COMPLETE + [compte("478000", debit=12), compte("521100", credit=12)]
+    t = compute_indicateurs(compute_etats_financiers(balance))["tresorerie"]
+    assert t["ecartsConversion"]["n"] == pytest.approx(12)
+    assert t["fondsDeRoulement"]["n"] - t["besoinFondsDeRoulement"]["n"] == pytest.approx(
+        t["tresorerieNette"]["n"] + t["ecartsConversion"]["n"]
+    )
+
+
+def test_delais(indicateurs):
+    t = indicateurs["tresorerie"]
+    # Clients nets 400 / CA 2500 x 360 ; fournisseurs 250 / (1300 + 100 + 40 + 45 + 210) x 360
+    assert t["delaiClients"]["n"] == pytest.approx(400 / 2500 * 360)
+    assert t["delaiFournisseurs"]["n"] == pytest.approx(250 / 1695 * 360)
+    assert t["delaiClients"]["n1"] == pytest.approx(0)  # aucun client en 2024
+
+
+def test_composition_de_la_tresorerie(indicateurs):
+    composition = {c["ref"]: c for c in indicateurs["tresorerie"]["composition"]}
+    assert set(composition) == {"BS", "DR"}
+    assert composition["BS"]["n"] == pytest.approx(185)
+    assert composition["DR"]["n"] == pytest.approx(-60)  # découverts : en négatif
