@@ -1,140 +1,91 @@
-"""Découpage des textes et des tableaux trop longs pour une slide. Pas de dépendance pptx/Mongo.
+"""Mise en page des tableaux de longueur variable de la note (slides 4, 6 et 10). Pas de dépendance
+pptx ni Mongo : les hauteurs sont des ESTIMATIONS volontairement prudentes (pas de moteur de
+rendu), en pouces.
 
-Les hauteurs sont des ESTIMATIONS (pas de moteur de rendu) : volontairement prudentes, pour qu'un
-contenu ne déborde pas. Les zones de texte du modèle ont en plus l'ajustement automatique activé,
-ce qui absorbe un léger dépassement lors de l'édition dans ONLYOFFICE.
+Ordre des solutions quand un tableau ne tient pas dans la slide :
+1. hauteurs des lignes du modèle ;
+2. lignes resserrées à la hauteur utile du texte ;
+3. police réduite, par pas de 0,5 pt, jusqu'au plancher (9 pt, jamais au-dessous de la taille du
+   modèle : les tableaux du modèle sont en 8,5 pt, ils ne sont donc pas réduits) ;
+4. slides de continuation (en-tête répété, ligne Total sur la dernière seulement).
 """
 
 import math
 
-PT_CM = 2.54 / 72
-
-# Texte courant (corps 12 pt, Work Sans).
-TEXTE_PT = 12
-TEXTE_CHAR_CM = 0.25
-TEXTE_INTERLIGNE = 1.2
-TEXTE_ESPACE_APRES_CM = 6 * PT_CM
-
-# Tableaux (9 pt).
-TABLE_PT = 9
-TABLE_CHAR_CM = 0.19
-TABLE_MARGE_V_CM = 0.16
-TABLE_MARGE_H_CM = 0.2
-TABLE_LIGNE_MIN_CM = 0.5
+PLANCHER_PT = 9.0
+LARGEUR_CARACTERE = 0.55  # largeur moyenne d'un caractère, en fraction de la taille de police (Work Sans)
+INTERLIGNE = 1.2
+MARGE_H_PO = 2 * 63500 / 914400  # marges gauche + droite des cellules du modèle
+MARGE_V_PO = 2 * 38100 / 914400  # marges haut + bas
+LIGNE_MIN_PO = 0.26
 
 
-def lignes_texte(texte, largeur_cm, char_cm=TEXTE_CHAR_CM):
-    """Nombre de lignes occupées par un paragraphe dans une largeur donnée."""
-    par_ligne = max(1, int(largeur_cm / char_cm))
-    return sum(max(1, math.ceil(len(morceau) / par_ligne)) for morceau in (texte or "").split("\n"))
+def lignes_texte(texte, largeur_po, pt):
+    """Nombre de lignes d'un texte dans une largeur donnée (coupure aux espaces, prudente)."""
+    largeur_car = LARGEUR_CARACTERE * pt / 72
+    par_ligne = max(1, int(max(0.1, largeur_po - MARGE_H_PO) / largeur_car))
+    total = 0
+    for morceau in (texte or "").split("\n"):
+        n, courant = 1, 0  # lignes utilisées, caractères sur la ligne en cours
+        for mot in morceau.split():
+            longueur = len(mot)
+            if courant and courant + 1 + longueur <= par_ligne:
+                courant += 1 + longueur
+                continue
+            if courant:
+                n += 1  # le mot passe à la ligne suivante
+            # Un mot plus long qu'une ligne occupe plusieurs lignes.
+            n += math.ceil(longueur / par_ligne) - 1
+            courant = longueur - (math.ceil(longueur / par_ligne) - 1) * par_ligne
+        total += n
+    return max(1, total)
 
 
-def hauteur_paragraphe(paragraphe, largeur_cm):
-    texte, niveau = paragraphe["texte"], paragraphe.get("niveau", 0)
-    retrait = 0.6 if niveau else 0
-    n = lignes_texte(texte, largeur_cm - retrait)
-    return n * TEXTE_PT * TEXTE_INTERLIGNE * PT_CM + TEXTE_ESPACE_APRES_CM
+def hauteur_utile(cellules, largeurs_po, pt):
+    lignes = max(lignes_texte(t, l, pt) for t, l in zip(cellules, largeurs_po))
+    return max(LIGNE_MIN_PO, lignes * pt * INTERLIGNE / 72 + MARGE_V_PO)
 
 
-def paginer_texte(paragraphes, largeur_cm, hauteur_cm):
-    """Répartit des paragraphes sur des pages. Un paragraphe plus haut qu'une page est découpé
-    en phrases ; un intertitre n'est jamais laissé seul en bas de page."""
-    pages, page, h = [], [], 0.0
-    for p in _decouper_longs(paragraphes, largeur_cm, hauteur_cm):
-        hp = hauteur_paragraphe(p, largeur_cm)
-        if page and h + hp > hauteur_cm:
-            reporte = [page.pop()] if page and page[-1].get("style") == "intertitre" else []
-            if page:
-                pages.append(page)
-            page, h = reporte, sum(hauteur_paragraphe(x, largeur_cm) for x in reporte)
-        page.append(p)
-        h += hp
-    if page:
-        pages.append(page)
-    return pages
+def hauteurs(lignes, largeurs_po, pt, minimums=None):
+    """Hauteur de chaque ligne : la hauteur utile, au moins le minimum donné (hauteur du modèle)."""
+    minimums = minimums or [0] * len(lignes)
+    return [max(m, hauteur_utile(c, largeurs_po, pt)) for c, m in zip(lignes, minimums)]
 
 
-def hauteur_texte(paragraphes, largeur_cm):
-    return sum(hauteur_paragraphe(p, largeur_cm) for p in paragraphes)
+def paginer(entete, corps, fin, largeurs_po, disponible_po, pt_modele, h_modele_po):
+    """Choisit la mise en page d'un tableau. `entete` : hauteur fixe de l'en-tête (po) ; `corps`,
+    `fin` : listes de lignes (textes des cellules) ; `disponible_po` : hauteur disponible sous le
+    haut du tableau. Renvoie {pt, hauteurs (corps + fin), pages: [[index des lignes du corps]]}."""
+    def total(hs):
+        return entete + sum(hs)
 
-
-def _decouper_longs(paragraphes, largeur_cm, hauteur_cm):
-    for p in paragraphes:
-        if hauteur_paragraphe(p, largeur_cm) <= hauteur_cm:
-            yield p
-            continue
-        morceau = ""
-        for phrase in _phrases(p["texte"]):
-            essai = f"{morceau} {phrase}".strip()
-            if morceau and hauteur_paragraphe({**p, "texte": essai}, largeur_cm) > hauteur_cm:
-                yield {**p, "texte": morceau}
-                morceau = phrase
-            else:
-                morceau = essai
-        if morceau:
-            yield {**p, "texte": morceau}
-
-
-def _phrases(texte):
-    out, courant = [], ""
-    for mot in texte.split(" "):
-        courant = f"{courant} {mot}".strip()
-        if mot.endswith((".", ";", ":", "!", "?")):
-            out.append(courant)
-            courant = ""
-    if courant:
-        out.append(courant)
-    # Garde-fou : une « phrase » sans ponctuation plus longue qu'une page est coupée par mots.
-    final = []
-    for phrase in out:
-        mots = phrase.split(" ")
-        while len(mots) > 400:
-            final.append(" ".join(mots[:400]))
-            mots = mots[400:]
-        final.append(" ".join(mots))
-    return final
-
-
-def largeurs_colonnes(colonnes, largeur_cm):
-    poids = [c.get("poids", 1) for c in colonnes]
-    total = sum(poids) or 1
-    return [largeur_cm * p / total for p in poids]
-
-
-def hauteur_ligne(cellules, largeurs_cm):
-    lignes = 1
-    for valeur, largeur in zip(cellules, largeurs_cm):
-        texte = "" if valeur is None else str(valeur)
-        lignes = max(lignes, lignes_texte(texte, max(0.5, largeur - TABLE_MARGE_H_CM), TABLE_CHAR_CM))
-    return max(TABLE_LIGNE_MIN_CM, lignes * TABLE_PT * 1.2 * PT_CM + TABLE_MARGE_V_CM)
-
-
-def paginer_tableau(tableau, largeur_cm, hauteurs_cm):
-    """Découpe les lignes d'un tableau en pages. `hauteurs_cm` : hauteur disponible pour la 1re
-    page, puis pour les suivantes. L'en-tête est répété sur chaque page ; les lignes de `pied`
-    (totaux) ne figurent que sur la dernière. Renvoie une liste de listes de lignes."""
-    largeurs = largeurs_colonnes(tableau["colonnes"], largeur_cm)
-    entete = hauteur_ligne([c["titre"] for c in tableau["colonnes"]], largeurs)
-    pied = sum(hauteur_ligne(l["cellules"], largeurs) for l in tableau.get("pied") or [])
+    n = len(corps)
+    tout = corps + fin
+    # 1. Hauteurs du modèle.
+    hs = hauteurs(tout, largeurs_po, pt_modele, [h_modele_po] * len(tout))
+    if total(hs) <= disponible_po:
+        return {"pt": pt_modele, "hauteurs": hs, "pages": [list(range(n))]}
+    # 2. Lignes resserrées.
+    hs = hauteurs(tout, largeurs_po, pt_modele)
+    if total(hs) <= disponible_po:
+        return {"pt": pt_modele, "hauteurs": hs, "pages": [list(range(n))]}
+    # 3. Police réduite jusqu'au plancher.
+    pt = pt_modele
+    while pt - 0.5 >= PLANCHER_PT:
+        pt -= 0.5
+        hs = hauteurs(tout, largeurs_po, pt)
+        if total(hs) <= disponible_po:
+            return {"pt": pt, "hauteurs": hs, "pages": [list(range(n))]}
+    # 4. Continuation : on remplit chaque page, la ligne Total ne figurant que sur la dernière.
+    h_corps, h_fin = hs[:n], sum(hs[n:])
     pages, page, h = [], [], entete
-    disponible = hauteurs_cm[0]
-    lignes = tableau["lignes"]
-    for i, ligne in enumerate(lignes):
-        hl = hauteur_ligne(ligne["cellules"], largeurs)
-        derniere = i == len(lignes) - 1
-        besoin = hl + (pied if derniere else 0)
-        if page and h + besoin > disponible:
-            # Un intertitre de groupe n'est jamais laissé seul en bas de page.
-            reporte = [page.pop()] if page[-1].get("style") == "groupe" else []
-            if page:
-                pages.append(page)
-            page = reporte
-            h = entete + sum(hauteur_ligne(l["cellules"], largeurs) for l in reporte)
-            disponible = hauteurs_cm[-1]
-        page.append(ligne)
-        h += hl
-    if page or not pages:
-        pages.append(page)
-    if tableau.get("pied") and h + pied > disponible and pages[-1]:
-        pages.append([])
-    return pages
+    for i in range(n):
+        derniere = i == n - 1
+        besoin = h_corps[i] + (h_fin if derniere else 0)
+        if page and h + besoin > disponible_po:
+            pages.append(page)
+            page, h = [], entete
+        page.append(i)
+        h += h_corps[i]
+    pages.append(page)
+    return {"pt": pt, "hauteurs": hs, "pages": pages}

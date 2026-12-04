@@ -1,13 +1,13 @@
-"""Rapport final (Phase 6 – Émission du rapport final) : document `rapports` (un par mission),
-versions stockées dans GridFS, saisie complémentaire, génération, émission.
+"""Note de synthèse de fin de mission (Phase 6) : document `rapports` (un par mission), versions
+stockées dans GridFS, saisie, génération et circuit de validation.
 
-Statuts : genere (dernière version issue d'une génération) -> en_finition (au moins une version
-enregistrée depuis ONLYOFFICE après la dernière génération) -> emis (version figée, lecture seule).
+Circuit (statut) : brouillon -> preparee (collaborateur affecté) -> revue (un des managers de la
+mission, autre que le préparateur) -> approuvee (associé désigné dans la note : version figée,
+lecture seule, PDF). Un rejet, toujours commenté, ramène la note à l'étape précédente.
 """
 
 import io
 import logging
-import os
 import re
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -15,36 +15,35 @@ from datetime import datetime, timedelta, timezone
 import gridfs
 from bson import ObjectId
 from bson.errors import InvalidId
-from PIL import Image
-from fastapi import HTTPException, UploadFile
+from fastapi import HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import ValidationError
 from pymongo import ReturnDocument
 
-from app.core.permissions import est_affecte, is_management_grade, peut_emettre_rapport
+from app.core.permissions import est_affecte, intervenants
 from app.db.session import db
-from app.models.rapport import SaisieRapport
+from app.models.rapport import SaisieNote
+from app.services.balance_service import balance_candidates
 from app.services.cycle_service import CYCLES
 from app.services.mission_service import get_mission_or_404
-from app.services.rapport.assembleur import assembler
-from app.services.rapport.donnees import collecter
+from app.services.rapport import note
+from app.services.rapport.donnees import collecter, constats_phase4, nom_employe
+from app.services.rapport.remplissage import ZoneIntrouvable
 from app.services.revision_service import auteur, now_iso
 
 logger = logging.getLogger(__name__)
 
 BUCKET = "rapport_fichiers"
 MIME_PPTX = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
-STATUTS = ("genere", "en_finition", "emis")
-ORIGINES = ("generation", "edition_onlyoffice", "emission")
+STATUTS = ("brouillon", "preparee", "revue", "approuvee")
+ORIGINES = ("generation", "edition_onlyoffice", "circuit", "approbation")
+GRADES_ASSOCIE = {"associé", "associe"}
 # Une session d'édition ONLYOFFICE confirmée (callback statut 1) sans nouvelle de plus de cette
 # durée est considérée comme abandonnée (Document Server arrêté, etc.).
 SESSION_EXPIRATION = timedelta(hours=12)
 # Une config d'éditeur délivrée mais jamais confirmée par le Document Server reste réutilisable
 # (même clé pour les collègues qui ouvrent en même temps) pendant ce délai.
 SESSION_ATTENTE = timedelta(minutes=10)
-MEDIAS = {"logo", "photo"}
-EXTENSIONS_IMAGE = {".png", ".jpg", ".jpeg"}
-MAX_MEDIA = 5 * 1024 * 1024
 
 
 def fs():
@@ -62,20 +61,21 @@ def _date(valeur):
         return None
 
 
-# --- Document rapport -------------------------------------------------------------------------
+# --- Document ---------------------------------------------------------------------------------
 
 
 def _nouveau(mission_id):
     return {
         "missionId": mission_id,
-        "statut": None,
+        "format": "note_synthese",
+        "statut": "brouillon",
         "compteurVersion": 0,
         "versions": [],
-        "saisie": SaisieRapport().model_dump(),
+        "saisie": SaisieNote().model_dump(),
         "saisieVersion": 0,
-        "medias": {},
+        "circuit": {"preparee": None, "revue": None, "approuvee": None},
+        "historique": [],
         "session": None,
-        "emission": None,
         "pdf": None,
         "createdAt": now_iso(),
     }
@@ -96,7 +96,7 @@ def get_rapport_by_id(rapport_id):
     except (InvalidId, TypeError):
         doc = None
     if doc is None:
-        raise HTTPException(status_code=404, detail="Rapport introuvable")
+        raise HTTPException(status_code=404, detail="Note de synthèse introuvable")
     return doc
 
 
@@ -109,6 +109,11 @@ def version_numero(rapport, numero):
         if v["numero"] == numero:
             return v
     raise HTTPException(status_code=404, detail="Version introuvable")
+
+
+def lecture_seule(rapport):
+    """Fichier figé pour l'édition : toute étape au-delà du brouillon."""
+    return (rapport.get("statut") or "brouillon") != "brouillon"
 
 
 def session_active(rapport, maintenant=None):
@@ -173,7 +178,7 @@ def reponse_fichier(contenu, nom, media_type=MIME_PPTX, inline=False):
 def nom_fichier(mission, numero, extension="pptx"):
     client = db.clients.find_one({"_id": ObjectId(mission["clientId"])}) if ObjectId.is_valid(mission.get("clientId", "")) else None
     nom = (client or {}).get("raisonSociale") or (client or {}).get("company_name") or "mission"
-    return f"Rapport_final_{nom}_{mission.get('exercice', '')}_v{numero}.{extension}"
+    return f"Note_synthese_{nom}_{mission.get('exercice', '')}_v{numero}.{extension}"
 
 
 def ajouter_version(rapport_id, contenu, origine, employe_auteur, metadata_extra=None, statut=None, base=None):
@@ -183,7 +188,7 @@ def ajouter_version(rapport_id, contenu, origine, employe_auteur, metadata_extra
         {"_id": rapport_id}, {"$inc": {"compteurVersion": 1}}, return_document=ReturnDocument.AFTER
     )
     numero = doc["compteurVersion"]
-    file_id = stocker_fichier(contenu, f"rapport_v{numero}.pptx", {"rapportId": str(rapport_id), "numero": numero})
+    file_id = stocker_fichier(contenu, f"note_v{numero}.pptx", {"rapportId": str(rapport_id), "numero": numero})
     version = {
         "numero": numero,
         "date": now_iso(),
@@ -199,16 +204,39 @@ def ajouter_version(rapport_id, contenu, origine, employe_auteur, metadata_extra
     return version
 
 
-# --- Droits & sérialisation -------------------------------------------------------------------
+# --- Droits -----------------------------------------------------------------------------------
+
+
+def est_manager_mission(employee, mission):
+    nom = nom_employe(employee).lower()
+    return bool(nom) and nom in {n.lower() for n in intervenants(mission, "manager")}
+
+
+def _preparateur_id(rapport):
+    return (((rapport.get("circuit") or {}).get("preparee") or {}).get("par") or {}).get("id")
+
+
+def peut_revoir(employee, mission, rapport):
+    return est_manager_mission(employee, mission) and _preparateur_id(rapport) != str(employee["_id"])
+
+
+def est_associe_designe(employee, rapport):
+    return ((rapport.get("saisie") or {}).get("associeId") or None) == str(employee["_id"])
 
 
 def droits(employee, mission, rapport):
-    emis = rapport.get("statut") == "emis"
+    statut = rapport.get("statut") or "brouillon"
     affecte = est_affecte(employee, mission)
+    brouillon = statut == "brouillon"
+    revoir = statut == "preparee" and peut_revoir(employee, mission, rapport)
+    approuver = statut == "revue" and est_associe_designe(employee, rapport)
     return {
-        "editer": affecte and not emis,
-        "generer": affecte and is_management_grade(employee) and not emis,
-        "emettre": peut_emettre_rapport(employee) and not emis,
+        "editer": affecte and brouillon,
+        "generer": affecte and brouillon,
+        "soumettre": affecte and brouillon,
+        "revoir": revoir,
+        "approuver": approuver,
+        "rejeter": revoir or approuver,
     }
 
 
@@ -225,10 +253,11 @@ def _serialize_version(v):
 
 def serialize(rapport, mission, employee):
     session = session_active(rapport)
+    associe = (rapport.get("saisie") or {}).get("associeId")
     return {
         "id": str(rapport["_id"]),
         "missionId": rapport["missionId"],
-        "statut": rapport.get("statut"),
+        "statut": rapport.get("statut") or "brouillon",
         "versions": [_serialize_version(v) for v in reversed(rapport.get("versions") or [])],
         "derniereVersion": (derniere_version(rapport) or {}).get("numero"),
         "modificationsOnlyoffice": a_des_modifications_onlyoffice(rapport),
@@ -236,11 +265,14 @@ def serialize(rapport, mission, employee):
         if session
         else None,
         "cyclesNonClotures": _cycles_non_clotures(rapport["missionId"]),
-        "emission": rapport.get("emission"),
+        "circuit": rapport.get("circuit") or {},
+        "historique": list(reversed(rapport.get("historique") or [])),
+        "managers": intervenants(mission, "manager"),
+        "associeDesigne": associe,
         "pdf": bool((rapport.get("pdf") or {}).get("fileId")),
         "pdfErreur": (rapport.get("pdf") or {}).get("erreur"),
-        "medias": {k: {"nom": v.get("nom")} for k, v in (rapport.get("medias") or {}).items()},
         "derniereGeneration": rapport.get("derniereGeneration"),
+        "saisieMajLe": rapport.get("saisieMajLe"),
         "droits": droits(employee, mission, rapport),
     }
 
@@ -253,34 +285,18 @@ def get_rapport(mission_id, employee):
 # --- Génération -------------------------------------------------------------------------------
 
 
-def _medias_blobs(rapport):
-    blobs = {}
-    for cle, media in (rapport.get("medias") or {}).items():
-        try:
-            blobs[cle] = lire_fichier(media["fileId"])
-        except HTTPException:
-            logger.warning("Média %s introuvable pour le rapport %s", cle, rapport["_id"])
-    return blobs
-
-
 def construire(mission_id, mission, rapport):
     """Génère le PPTX sans l'enregistrer : (octets, résumé)."""
-    data = collecter(mission_id, mission, rapport)
-    data["mediasBlobs"] = _medias_blobs(rapport)
-    return assembler(data)
+    return note.generer(collecter(mission_id, mission, rapport))
 
 
 def generer(mission_id, employee, force=False):
     _, mission = get_mission_or_404(mission_id)
     rapport = get_rapport_doc(mission_id)
-    d = droits(employee, mission, rapport)
-    if rapport.get("statut") == "emis":
-        raise HTTPException(status_code=409, detail="Le rapport final est émis : il ne peut plus être régénéré.")
-    if not d["generer"]:
-        raise HTTPException(
-            status_code=403,
-            detail="La génération est réservée aux grades senior et au-dessus affectés à la mission.",
-        )
+    if lecture_seule(rapport):
+        raise HTTPException(status_code=409, detail="La note est soumise au circuit de validation : elle ne peut plus être régénérée.")
+    if not droits(employee, mission, rapport)["generer"]:
+        raise HTTPException(status_code=403, detail="Réservé aux collaborateurs affectés à la mission.")
     session = session_active(rapport)
     if session:
         noms = ", ".join(u.get("name", "") for u in session.get("utilisateurs") or []) or "un collaborateur"
@@ -288,7 +304,7 @@ def generer(mission_id, employee, force=False):
             status_code=409,
             detail={
                 "code": "edition_en_cours",
-                "message": f"Le rapport est ouvert dans l'éditeur ({noms}). Fermez l'éditeur pour que les "
+                "message": f"La note est ouverte dans l'éditeur ({noms}). Fermez l'éditeur pour que les "
                 "modifications soient enregistrées avant de régénérer.",
             },
         )
@@ -308,13 +324,14 @@ def generer(mission_id, employee, force=False):
     version = ajouter_version(
         rapport["_id"], contenu, "generation", auteur(employee),
         {"brouillon": resume["brouillon"], "nbSlides": resume["nbSlides"], "force": bool(force)},
-        statut="genere", base=base,
+        base=base,
     )
     db.rapports.update_one(
         {"_id": rapport["_id"]},
-        {"$set": {"session": None, "derniereGeneration": {"le": version["date"], "par": version["auteur"],
-                                                           "avertissements": resume["avertissements"],
-                                                           "nbSlides": resume["nbSlides"]}}},
+        {"$set": {"session": None, "derniereGeneration": {
+            "le": version["date"], "par": version["auteur"], "avertissements": resume["avertissements"],
+            "saisieVersion": rapport.get("saisieVersion", 0),
+            "zonesACompleter": resume["zonesACompleter"], "nbSlides": resume["nbSlides"]}}},
     )
     rapport = db.rapports.find_one({"_id": rapport["_id"]})
     return {**serialize(rapport, mission, employee), "generation": resume}
@@ -327,82 +344,201 @@ def telecharger(mission_id, numero, employee):
     return reponse_fichier(lire_fichier(version["fileId"]), nom_fichier(mission, numero))
 
 
-# --- Émission ---------------------------------------------------------------------------------
+# --- Contrôles bloquants et aperçu ------------------------------------------------------------
 
 
-def emettre(mission_id, employee, convertir_pdf=None):
-    """Fige la dernière version : nouvelle version « emission » (même fichier), statut emis.
-    `convertir_pdf(rapport, version) -> octets` : export PDF (ONLYOFFICE) ; un échec n'empêche pas
-    l'émission, il est signalé et peut être relancé."""
-    _, mission = get_mission_or_404(mission_id)
-    rapport = get_rapport_doc(mission_id)
-    if rapport.get("statut") == "emis":
-        raise HTTPException(status_code=409, detail="Le rapport final est déjà émis.")
-    if not peut_emettre_rapport(employee):
-        raise HTTPException(status_code=403, detail="L'émission du rapport final est réservée à l'Associé.")
+def controles_bloquants(mission_id, mission, rapport, data=None):
+    """Motifs qui interdisent la soumission en revue (et l'approbation). Liste vide = rien ne bloque."""
+    motifs = []
     derniere = derniere_version(rapport)
     if derniere is None:
-        raise HTTPException(status_code=400, detail="Aucune version du rapport : générez-le avant de l'émettre.")
-    non_clotures = _cycles_non_clotures(mission_id)
-    if non_clotures:
-        raise HTTPException(
-            status_code=409,
-            detail="L'émission exige que tous les cycles soient clôturés. Cycles non clôturés : "
-            + ", ".join(f"{c['code']} ({c['libelle']})" for c in non_clotures) + ".",
-        )
+        return ["Aucune version de la note : générez-la avant de la soumettre."]
     if session_active(rapport):
+        motifs.append("La note est ouverte dans l'éditeur : fermez-le pour enregistrer les dernières modifications.")
+    generation = rapport.get("derniereGeneration") or {}
+    if generation.get("saisieVersion", 0) != rapport.get("saisieVersion", 0):
+        motifs.append("La saisie a été modifiée depuis la dernière génération : régénérez la note.")
+    zones = note.crochets(lire_fichier(derniere["fileId"]))
+    if zones:
+        motifs.append(f"Zones encore à compléter (« [ ») : {', '.join(zones)}.")
+    data = data or collecter(mission_id, mission, rapport)
+    ch = data.get("chiffres")
+    if ch is None:
+        motifs.append("États financiers indisponibles : aucune balance N exploitable.")
+    else:
+        motifs.extend(c["message"] for c in ch["controles"] if not c["ok"])
+        if not ch["cascade"]["ok"]:
+            motifs.append(ch["cascade"]["message"])
+    return motifs
+
+
+def _propositions_decisions(data):
+    out = []
+    for p in data["points"]:
+        if p["type"] == "ajustement_non_passe":
+            montant = note.m(p["incidence"], signe=True) if p["incidence"] is not None else "montant à préciser"
+            out.append(f"Ajustement non passé à arbitrer : {p['constat']} ({montant} M FCFA sur le résultat)")
+    ch = data.get("chiffres") or {}
+    cp = next((a["n"] for a in ch.get("agregats") or [] if a["ref"] == "CP"), None)
+    capital = (ch.get("valeursN") or {}).get("CA")
+    if cp is not None and capital and cp < capital / 2:
+        out.append("Capitaux propres inférieurs à la moitié du capital social : point à porter au compte rendu au client "
+                   "(art. 664 et s. de l'AUSCGIE pour la SA, art. 371 pour la SARL).")
+    return out
+
+
+def apercu(mission_id, employee):
+    """Ce que la note contiendra, et ce qui bloque : chiffres, contrôles du moteur, cascade, points."""
+    _, mission = get_mission_or_404(mission_id)
+    rapport = get_rapport_doc(mission_id)
+    data = collecter(mission_id, mission, rapport)
+    return {
+        "chiffres": data["chiffres"],
+        "points": data["points"],
+        "equipe": data["equipe"],
+        "dates": data["dates"],
+        "client": data["client"],
+        "dateCloture": data["dateCloture"],
+        "avertissements": data["avertissements"] + ((data["chiffres"] or {}).get("messagesMoteur") or []),
+        "propositionsDecisions": _propositions_decisions(data),
+        "bloquants": controles_bloquants(mission_id, mission, rapport, data) if rapport.get("versions") else [],
+    }
+
+
+# --- Circuit de validation --------------------------------------------------------------------
+
+
+def _ecrire_circuit_fichier(rapport, circuit, employee, origine, statut):
+    """Nouvelle version : la dernière, avec les noms et dates du circuit réécrits."""
+    derniere = derniere_version(rapport)
+    try:
+        contenu = note.maj_circuit(lire_fichier(derniere["fileId"]), circuit)
+    except ZoneIntrouvable as exc:
         raise HTTPException(
             status_code=409,
-            detail="Le rapport est ouvert dans l'éditeur : fermez-le pour enregistrer les dernières modifications avant l'émission.",
+            detail=f"{exc} : elle a été supprimée ou renommée dans l'éditeur. Régénérez la note ou rétablissez la zone.",
         )
+    return ajouter_version(rapport["_id"], contenu, origine, auteur(employee), statut=statut, base=derniere["numero"])
 
-    par, le = auteur(employee), now_iso()
-    numero = db.rapports.find_one_and_update(
-        {"_id": rapport["_id"], "statut": {"$ne": "emis"}},
-        {"$inc": {"compteurVersion": 1}},
+
+def _transition(rapport, de, vers, sets, historique):
+    updated = db.rapports.find_one_and_update(
+        {"_id": rapport["_id"], "statut": de},
+        {"$set": {"statut": vers, **sets}, "$push": {"historique": historique}},
         return_document=ReturnDocument.AFTER,
     )
-    if numero is None:
-        raise HTTPException(status_code=409, detail="Le rapport final est déjà émis.")
-    numero = numero["compteurVersion"]
-    version = {
-        "numero": numero, "date": le, "auteur": par, "origine": "emission", "fileId": derniere["fileId"],
-        "taille": derniere.get("taille"), "baseeSur": derniere["numero"],
-    }
-    db.rapports.update_one(
-        {"_id": rapport["_id"]},
-        {
-            "$push": {"versions": version},
-            "$set": {"statut": "emis", "session": None, "emission": {"le": le, "par": par, "version": numero}},
-        },
-    )
+    if updated is None:
+        raise HTTPException(status_code=409, detail="La note a changé d'étape entre-temps : rechargez la page.")
+    return updated
+
+
+def soumettre(mission_id, employee):
+    _, mission = get_mission_or_404(mission_id)
+    rapport = get_rapport_doc(mission_id)
+    if (rapport.get("statut") or "brouillon") != "brouillon":
+        raise HTTPException(status_code=409, detail="La note n'est pas au stade du brouillon.")
+    if not est_affecte(employee, mission):
+        raise HTTPException(status_code=403, detail="Réservé aux collaborateurs affectés à la mission.")
+    motifs = controles_bloquants(mission_id, mission, rapport)
+    if motifs:
+        raise HTTPException(status_code=409, detail={"code": "controles", "message": "La note ne peut pas être soumise en revue.",
+                                                     "motifs": motifs})
+    etape = {"par": auteur(employee), "le": now_iso()}
+    circuit = {**(rapport.get("circuit") or {}), "preparee": etape, "revue": None, "approuvee": None}
+    _ecrire_circuit_fichier(rapport, circuit, employee, "circuit", None)
+    _transition(rapport, "brouillon", "preparee", {"circuit": circuit},
+                {"action": "soumission", "par": etape["par"], "le": etape["le"], "de": "brouillon", "vers": "preparee"})
+    return get_rapport(mission_id, employee)
+
+
+def valider_revue(mission_id, employee):
+    _, mission = get_mission_or_404(mission_id)
+    rapport = get_rapport_doc(mission_id)
+    if rapport.get("statut") != "preparee":
+        raise HTTPException(status_code=409, detail="La note n'est pas en attente de revue.")
+    if not est_manager_mission(employee, mission):
+        raise HTTPException(status_code=403, detail="La revue est réservée aux managers désignés sur la mission.")
+    if _preparateur_id(rapport) == str(employee["_id"]):
+        raise HTTPException(status_code=403, detail="La personne qui a préparé la note ne peut pas la revoir.")
+    etape = {"par": auteur(employee), "le": now_iso()}
+    circuit = {**rapport["circuit"], "revue": etape}
+    _ecrire_circuit_fichier(rapport, circuit, employee, "circuit", None)
+    _transition(rapport, "preparee", "revue", {"circuit": circuit},
+                {"action": "revue", "par": etape["par"], "le": etape["le"], "de": "preparee", "vers": "revue"})
+    return get_rapport(mission_id, employee)
+
+
+def approuver(mission_id, employee, convertir_pdf=None):
+    """Fige la note (lecture seule) ; `convertir_pdf(rapport, version) -> octets` : export PDF
+    (ONLYOFFICE). Un échec du PDF n'empêche pas l'approbation : il est signalé et peut être relancé."""
+    _, mission = get_mission_or_404(mission_id)
+    rapport = get_rapport_doc(mission_id)
+    if rapport.get("statut") != "revue":
+        raise HTTPException(status_code=409, detail="La note n'est pas en attente d'approbation.")
+    if not est_associe_designe(employee, rapport):
+        raise HTTPException(status_code=403, detail="L'approbation est réservée à l'associé signataire désigné dans la note.")
+    motifs = controles_bloquants(mission_id, mission, rapport)
+    if motifs:
+        raise HTTPException(status_code=409, detail={"code": "controles", "message": "La note ne peut pas être approuvée.",
+                                                     "motifs": motifs})
+    etape = {"par": auteur(employee), "le": now_iso()}
+    circuit = {**rapport["circuit"], "approuvee": etape}
+    version = _ecrire_circuit_fichier(rapport, circuit, employee, "approbation", None)
+    _transition(rapport, "revue", "approuvee", {"circuit": circuit, "session": None, "approbation": {
+        "le": etape["le"], "par": etape["par"], "version": version["numero"]}},
+        {"action": "approbation", "par": etape["par"], "le": etape["le"], "de": "revue", "vers": "approuvee"})
     rapport = db.rapports.find_one({"_id": rapport["_id"]})
     if convertir_pdf:
         exporter_pdf(rapport, mission, convertir_pdf)
-        rapport = db.rapports.find_one({"_id": rapport["_id"]})
-    return serialize(rapport, mission, employee)
+    return get_rapport(mission_id, employee)
+
+
+def rejeter(mission_id, employee, commentaire):
+    _, mission = get_mission_or_404(mission_id)
+    rapport = get_rapport_doc(mission_id)
+    commentaire = (commentaire or "").strip()
+    if not commentaire:
+        raise HTTPException(status_code=400, detail="Un commentaire est obligatoire pour rejeter la note.")
+    statut = rapport.get("statut")
+    if statut == "preparee":
+        if not peut_revoir(employee, mission, rapport):
+            raise HTTPException(status_code=403, detail="Le rejet en revue est réservé aux managers de la mission (hors préparateur).")
+        vers, circuit = "brouillon", {**rapport["circuit"], "preparee": None, "revue": None}
+    elif statut == "revue":
+        if not est_associe_designe(employee, rapport):
+            raise HTTPException(status_code=403, detail="Le rejet à l'approbation est réservé à l'associé signataire désigné.")
+        vers, circuit = "preparee", {**rapport["circuit"], "revue": None}
+    else:
+        raise HTTPException(status_code=409, detail="Aucune étape du circuit à rejeter.")
+    par, le = auteur(employee), now_iso()
+    _ecrire_circuit_fichier(rapport, circuit, employee, "circuit", None)
+    _transition(rapport, statut, vers, {"circuit": circuit},
+                {"action": "rejet", "par": par, "le": le, "de": statut, "vers": vers, "commentaire": commentaire})
+    return get_rapport(mission_id, employee)
+
+
+# --- PDF --------------------------------------------------------------------------------------
 
 
 def exporter_pdf(rapport, mission, convertir_pdf):
     version = derniere_version(rapport)
     try:
         contenu = convertir_pdf(rapport, version)
-        file_id = stocker_fichier(contenu, f"rapport_v{version['numero']}.pdf",
+        file_id = stocker_fichier(contenu, f"note_v{version['numero']}.pdf",
                                   {"rapportId": str(rapport["_id"]), "numero": version["numero"]}, "application/pdf")
         pdf = {"fileId": file_id, "version": version["numero"], "le": now_iso(), "erreur": None}
-    except Exception as exc:  # conversion indisponible : l'émission reste valable
-        logger.exception("Export PDF du rapport %s impossible", rapport["_id"])
-        pdf = {"fileId": None, "version": version["numero"], "le": now_iso(),
-               "erreur": f"Export PDF impossible : {exc}"}
+    except Exception as exc:  # conversion indisponible : l'approbation reste valable
+        logger.exception("Export PDF de la note %s impossible", rapport["_id"])
+        pdf = {"fileId": None, "version": version["numero"], "le": now_iso(), "erreur": f"Export PDF impossible : {exc}"}
     db.rapports.update_one({"_id": rapport["_id"]}, {"$set": {"pdf": pdf}})
 
 
 def relancer_pdf(mission_id, employee, convertir_pdf):
     _, mission = get_mission_or_404(mission_id)
     rapport = get_rapport_doc(mission_id)
-    if rapport.get("statut") != "emis":
-        raise HTTPException(status_code=409, detail="Le PDF est produit à l'émission du rapport.")
-    if not est_affecte(employee, mission) and not peut_emettre_rapport(employee):
+    if rapport.get("statut") != "approuvee":
+        raise HTTPException(status_code=409, detail="Le PDF est produit à l'approbation de la note.")
+    if not est_affecte(employee, mission) and not est_associe_designe(employee, rapport):
         raise HTTPException(status_code=403, detail="Action réservée aux collaborateurs affectés à la mission.")
     exporter_pdf(rapport, mission, convertir_pdf)
     return serialize(db.rapports.find_one({"_id": rapport["_id"]}), mission, employee)
@@ -417,43 +553,26 @@ def telecharger_pdf(mission_id, employee):
     return reponse_fichier(lire_fichier(pdf["fileId"]), nom_fichier(mission, pdf["version"], "pdf"), "application/pdf")
 
 
-# --- Saisie complémentaire --------------------------------------------------------------------
+# --- Saisie -----------------------------------------------------------------------------------
 
 
-def _verifier_saisie_modifiable(employee, mission, rapport):
-    if rapport.get("statut") == "emis":
-        raise HTTPException(status_code=409, detail="Le rapport final est émis : la saisie n'est plus modifiable.")
-    if not est_affecte(employee, mission):
-        raise HTTPException(status_code=403, detail="Réservé aux collaborateurs affectés à la mission.")
-
-
-def _contexte_saisie(mission_id):
-    """Référentiels proposés dans l'écran de saisie : constats, ajustements et feuilles de PT."""
-    constats, ajustements = [], []
-    for rev in db.cycle_revisions.find({"missionId": mission_id}):
-        for c in rev.get("constats") or []:
-            constats.append({k: c.get(k) for k in ("id", "famille", "constat", "severite", "recommandation")}
-                            | {"cycleCode": rev["code"]})
-        for a in (rev.get("conclusion") or {}).get("ajustements") or []:
-            ajustements.append({k: a.get(k) for k in ("id", "compte", "libelle", "sens", "montant")}
-                               | {"cycleCode": rev["code"]})
-        risques = (rev.get("priseConnaissance") or {}).get("risques") or []
-        for c in constats:
-            if c["cycleCode"] == rev["code"]:
-                c["risquesCycle"] = risques
+def _referentiels(mission_id, mission):
+    constats = [{k: c.get(k) for k in ("id", "famille", "constat", "severite", "recommandation")} | {"cycleCode": c["cycleCode"]}
+                for c in constats_phase4(mission_id)]
+    ajustements = []
     ordre = {c["code"]: i for i, c in enumerate(CYCLES)}
-    constats.sort(key=lambda c: ordre.get(c["cycleCode"], 99))
+    for rev in db.cycle_revisions.find({"missionId": mission_id}, {"code": 1, "conclusion.ajustements": 1}):
+        for a in (rev.get("conclusion") or {}).get("ajustements") or []:
+            ajustements.append({k: a.get(k) for k in ("id", "compte", "libelle", "sens", "montant")} | {"cycleCode": rev["code"]})
     ajustements.sort(key=lambda a: ordre.get(a["cycleCode"], 99))
-    papiers = []
-    for p in db.working_papers.find({"missionId": mission_id}):
-        feuilles = (p.get("lien") or {}).get("feuilles") if p.get("mode") == "lien" else p.get("feuilles")
-        papiers.append({"id": str(p["_id"]), "cycleCode": p.get("cycleCode"), "etape": p.get("etape"),
-                        "titre": p.get("titre"), "feuilles": [f["nom"] for f in feuilles or []]})
+    associes = [{"id": str(e["_id"]), "nom": nom_employe(e)}
+                for e in db.employees.find({"grade": {"$regex": "^associ[ée]$", "$options": "i"}}, {"nom": 1, "prenoms": 1})]
     return {
         "cycles": [{"code": c["code"], "libelle": c["libelle"]} for c in CYCLES],
         "constats": constats,
         "ajustements": ajustements,
-        "papiers": papiers,
+        "balances": balance_candidates(mission),
+        "associes": sorted(associes, key=lambda a: a["nom"]),
     }
 
 
@@ -461,10 +580,10 @@ def get_saisie(mission_id, employee):
     _, mission = get_mission_or_404(mission_id)
     rapport = get_rapport_doc(mission_id)
     return {
-        "saisie": rapport.get("saisie") or SaisieRapport().model_dump(),
+        "saisie": SaisieNote.model_validate(rapport.get("saisie") or {}).model_dump(),
         "version": rapport.get("saisieVersion", 0),
-        "modifiable": rapport.get("statut") != "emis" and est_affecte(employee, mission),
-        "referentiels": _contexte_saisie(mission_id),
+        "modifiable": not lecture_seule(rapport) and est_affecte(employee, mission),
+        "referentiels": _referentiels(mission_id, mission),
     }
 
 
@@ -472,17 +591,18 @@ def _avec_ids(items):
     return [{**i, "id": i.get("id") or uuid.uuid4().hex} for i in items]
 
 
-def _normaliser(saisie: SaisieRapport, mission_id):
-    """Ids manquants, cycles valides, écritures équilibrées et sans doublon."""
+def _normaliser(saisie: SaisieNote, mission_id):
+    """Ids manquants, références valides (cycles, associé, écritures), écritures équilibrées."""
     data = saisie.model_dump()
     codes = {c["code"] for c in CYCLES}
-    data["evenements"] = _avec_ids(data["evenements"])
-    points = {}
-    for code, liste in data["points"].items():
-        if code not in codes:
-            raise HTTPException(status_code=400, detail=f"Cycle inconnu : {code}")
-        points[code] = [{**p, "blocs": _avec_ids(p["blocs"])} for p in _avec_ids(liste)]
-    data["points"] = points
+    if data["associeId"]:
+        e = db.employees.find_one({"_id": ObjectId(data["associeId"])}) if ObjectId.is_valid(data["associeId"]) else None
+        if e is None or (e.get("grade") or "").strip().lower() not in GRADES_ASSOCIE:
+            raise HTTPException(status_code=400, detail="L'associé signataire doit être un employé de grade Associé.")
+    for p in data["pointsAjoutes"]:
+        if p["cycleCode"] and p["cycleCode"] not in codes:
+            raise HTTPException(status_code=400, detail=f"Cycle inconnu : {p['cycleCode']}")
+    data["pointsAjoutes"] = _avec_ids(data["pointsAjoutes"])
 
     ajustements = {}
     for rev in db.cycle_revisions.find({"missionId": mission_id}, {"code": 1, "conclusion.ajustements": 1}):
@@ -513,20 +633,31 @@ def _normaliser(saisie: SaisieRapport, mission_id):
                 f"(débit {debit:,.0f}, crédit {credit:,.0f}).".replace(",", " "),
             )
     data["ecritures"] = _avec_ids(data["ecritures"])
+
+    ids_ecritures = {e["id"] for e in data["ecritures"]}
+    rattachees = [c["ecritureId"] for c in data["constats"].values() if c["ecritureId"]] + [
+        p["ecritureId"] for p in data["pointsAjoutes"] if p["ecritureId"]]
+    if any(eid not in ids_ecritures for eid in rattachees):
+        raise HTTPException(status_code=400, detail="Un point est rattaché à une écriture inexistante.")
+    if len(rattachees) != len(set(rattachees)):
+        raise HTTPException(status_code=400, detail="Une écriture ne peut être rattachée qu'à un seul point.")
     return data
 
 
 def update_saisie(mission_id, saisie_brute, version, employee):
     _, mission = get_mission_or_404(mission_id)
     rapport = get_rapport_doc(mission_id)
-    _verifier_saisie_modifiable(employee, mission, rapport)
+    if lecture_seule(rapport):
+        raise HTTPException(status_code=409, detail="La note est dans le circuit de validation : la saisie n'est plus modifiable.")
+    if not est_affecte(employee, mission):
+        raise HTTPException(status_code=403, detail="Réservé aux collaborateurs affectés à la mission.")
     try:
-        saisie = SaisieRapport.model_validate(saisie_brute)
+        saisie = SaisieNote.model_validate(saisie_brute)
     except ValidationError as exc:
         raise HTTPException(status_code=422, detail=[{"loc": e["loc"], "msg": e["msg"]} for e in exc.errors()])
     data = _normaliser(saisie, mission_id)
     updated = db.rapports.find_one_and_update(
-        {"_id": rapport["_id"], "saisieVersion": version, "statut": {"$ne": "emis"}},
+        {"_id": rapport["_id"], "saisieVersion": version, "statut": "brouillon"},
         {"$set": {"saisie": data, "saisieMajLe": now_iso(), "saisieMajPar": auteur(employee)},
          "$inc": {"saisieVersion": 1}},
         return_document=ReturnDocument.AFTER,
@@ -537,56 +668,3 @@ def update_saisie(mission_id, saisie_brute, version, employee):
             detail="La saisie a été modifiée entre-temps par un autre utilisateur. Rechargez pour récupérer la dernière version.",
         )
     return get_saisie(mission_id, employee)
-
-
-def deposer_media(mission_id, cle, fichier: UploadFile, employee):
-    if cle not in MEDIAS:
-        raise HTTPException(status_code=404, detail="Média inconnu")
-    _, mission = get_mission_or_404(mission_id)
-    rapport = get_rapport_doc(mission_id)
-    _verifier_saisie_modifiable(employee, mission, rapport)
-    if not fichier.filename or os.path.splitext(fichier.filename)[1].lower() not in EXTENSIONS_IMAGE:
-        raise HTTPException(status_code=400, detail="Formats acceptés : PNG, JPG.")
-    contenu = fichier.file.read()
-    if len(contenu) > MAX_MEDIA:
-        raise HTTPException(status_code=400, detail="Image trop volumineuse (5 Mo maximum).")
-    try:
-        with Image.open(io.BytesIO(contenu)) as im:
-            im.verify()
-    except Exception:
-        raise HTTPException(status_code=400, detail="Image illisible.")
-    ancien = (rapport.get("medias") or {}).get(cle)
-    file_id = stocker_fichier(contenu, fichier.filename, {"rapportId": str(rapport["_id"]), "media": cle},
-                              fichier.content_type or "image/png")
-    db.rapports.update_one({"_id": rapport["_id"]},
-                           {"$set": {f"medias.{cle}": {"fileId": file_id, "nom": fichier.filename, "le": now_iso()}}})
-    if ancien:
-        try:
-            fs().delete(ancien["fileId"])
-        except gridfs.errors.NoFile:
-            pass
-    return get_rapport(mission_id, employee)
-
-
-def supprimer_media(mission_id, cle, employee):
-    _, mission = get_mission_or_404(mission_id)
-    rapport = get_rapport_doc(mission_id)
-    _verifier_saisie_modifiable(employee, mission, rapport)
-    ancien = (rapport.get("medias") or {}).get(cle)
-    if ancien:
-        db.rapports.update_one({"_id": rapport["_id"]}, {"$unset": {f"medias.{cle}": ""}})
-        try:
-            fs().delete(ancien["fileId"])
-        except gridfs.errors.NoFile:
-            pass
-    return get_rapport(mission_id, employee)
-
-
-def lire_media(mission_id, cle):
-    rapport = get_rapport_doc(mission_id)
-    media = (rapport.get("medias") or {}).get(cle)
-    if not media:
-        raise HTTPException(status_code=404, detail="Média introuvable")
-    contenu = lire_fichier(media["fileId"])
-    media_type = "image/png" if media["nom"].lower().endswith(".png") else "image/jpeg"
-    return reponse_fichier(contenu, media["nom"], media_type, inline=True)

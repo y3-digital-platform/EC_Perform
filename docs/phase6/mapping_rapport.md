@@ -1,6 +1,11 @@
 # Phase 6 – Émission du rapport final : analyse et plan
 
-> Statut : **plan à valider** (étapes 1 et 2). Aucun code n'a été écrit.
+> **Remplacé** le 04/12/2026 par la note de synthèse interne : voir `mapping_note_synthese.md`. Le
+> générateur décrit ici (rapport de 90 slides, `builders.py`, `assembleur.py`, `rapport_template.pptx`)
+> a été supprimé ; les rapports déjà générés se purgent avec `python -m scripts.purger_anciens_rapports`.
+> Document conservé pour l'historique.
+>
+> Statut d'origine : **plan à valider** (étapes 1 et 2). Aucun code n'a été écrit.
 > Source analysée : `docs/phase6/rapport_exemple.pptx` (90 slides, 16:9, 33,87 × 19,05 cm), lu avec python-pptx 1.0.2 et rendu en images via LibreOffice.
 
 ---

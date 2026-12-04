@@ -1,6 +1,7 @@
 """Phase 6 – Restitution client : réunion de restitution (date, lieu, participants) et, pour chaque
 constat de la Phase 4, le commentaire du client et la réponse du management. Un document
-`restitutions` par mission ; le rapport final lit ces données (rapport/donnees.py)."""
+`restitutions` par mission. Elle n'est jamais verrouillée : l'écran avertit tant que la note de
+synthèse interne n'est pas approuvée (`noteApprouvee`)."""
 
 from bson import ObjectId
 from fastapi import HTTPException
@@ -52,17 +53,21 @@ def _constats(mission_id):
 
 
 def _modifiable(employee, mission):
-    rapport = db.rapports.find_one({"missionId": str(mission["_id"])}, {"statut": 1}) or {}
-    if rapport.get("statut") == "emis":
-        return False, "Le rapport final est émis : la restitution n'est plus modifiable."
+    """Jamais verrouillée par la note de synthèse (Q11) : seule l'affectation compte."""
     if not est_affecte(employee, mission):
         return False, "Réservé aux collaborateurs affectés à la mission."
     return True, None
 
 
+def _note_approuvee(mission_id):
+    rapport = db.rapports.find_one({"missionId": mission_id}, {"statut": 1}) or {}
+    return rapport.get("statut") == "approuvee"
+
+
 def _serialize(doc, mission, employee):
     modifiable, raison = _modifiable(employee, mission)
     return {
+        "noteApprouvee": _note_approuvee(doc["missionId"]),
         "reunion": doc.get("reunion"),
         "commentaires": doc.get("commentaires") or {},
         "constats": _constats(doc["missionId"]),
@@ -83,7 +88,7 @@ def update_restitution(mission_id, payload: dict, employee):
     _, mission = get_mission_or_404(mission_id)
     modifiable, raison = _modifiable(employee, mission)
     if not modifiable:
-        raise HTTPException(status_code=409 if "émis" in raison else 403, detail=raison)
+        raise HTTPException(status_code=403, detail=raison)
     try:
         data = RestitutionUpdate.model_validate(payload)
     except ValidationError as exc:

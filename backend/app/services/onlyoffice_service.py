@@ -1,4 +1,5 @@
-"""Intégration ONLYOFFICE Docs (Document Server auto-hébergé) pour le rapport final.
+"""Intégration ONLYOFFICE Docs (Document Server auto-hébergé) pour la note de synthèse.
+Édition possible au stade du brouillon seulement ; au-delà, l'éditeur s'ouvre en lecture.
 
 Flux :
 - le navigateur demande la config de l'éditeur (signée en JWT avec ONLYOFFICE_JWT_SECRET) ;
@@ -97,7 +98,7 @@ def config_editeur(mission_id, employee):
     rapport = rs.get_rapport_doc(mission_id)
     derniere = rs.derniere_version(rapport)
     if derniere is None:
-        raise HTTPException(status_code=400, detail="Générez le rapport avant de l'ouvrir dans l'éditeur.")
+        raise HTTPException(status_code=400, detail="Générez la note avant de l'ouvrir dans l'éditeur.")
     secret = _secret()
     edition = rs.droits(employee, mission, rapport)["editer"]
     rid = str(rapport["_id"])
@@ -228,8 +229,8 @@ def callback(rapport_id, jeton, corps, entetes):
         url = payload.get("url")
         if not url:
             return {"error": 1}
-        if rapport.get("statut") == "emis":
-            logger.warning("Callback ONLYOFFICE ignoré : rapport %s émis", rapport_id)
+        if rs.lecture_seule(rapport):
+            logger.warning("Callback ONLYOFFICE ignoré : note %s dans le circuit (%s)", rapport_id, rapport.get("statut"))
             return {"error": 0}
         if any(v.get("sourceUrl") == url for v in rapport.get("versions") or []):
             return {"error": 0}  # callback rejoué par le Document Server
@@ -242,7 +243,7 @@ def callback(rapport_id, jeton, corps, entetes):
         rs.ajouter_version(
             rapport["_id"], contenu, "edition_onlyoffice", auteur_v,
             {"sourceUrl": url, "cleSession": cle, "enregistrementForce": statut == 6},
-            statut="en_finition", base=session.get("version"),
+            base=session.get("version"),
         )
         if statut == 2 and meme_session:
             db.rapports.update_one({"_id": rapport["_id"]}, {"$set": {"session": None}})

@@ -9,7 +9,7 @@ import ControleCoherence from './mission-steps/ControleCoherence.vue'
 import ControleIntangibilite from './mission-steps/ControleIntangibilite.vue'
 import ControlesDetailles from './mission-steps/ControlesDetailles.vue'
 import DecoupageCycles from './mission-steps/DecoupageCycles.vue'
-import EmissionRapport from './mission-steps/EmissionRapport.vue'
+import NoteSynthese from './mission-steps/NoteSynthese.vue'
 import EnDeveloppement from './mission-steps/EnDeveloppement.vue'
 import EtatsFinanciers from './mission-steps/EtatsFinanciers.vue'
 import TableauxDeBord from './mission-steps/TableauxDeBord.vue'
@@ -118,8 +118,8 @@ const phaseGroups = [
   {
     title: 'Phase 6 – Restitution client',
     steps: [
+      { id: 'note-synthese', label: 'Note de synthèse (interne)' },
       { id: 'restitution-client', label: 'Restitution client' },
-      { id: 'emission-rapport-final', label: 'Émission du rapport final' },
     ],
   },
   {
@@ -147,7 +147,7 @@ const stepComponents = {
   'revue-manager': RevueNiveau,
   'revue-associe': RevueNiveau,
   'restitution-client': RestitutionClient,
-  'emission-rapport-final': EmissionRapport,
+  'note-synthese': NoteSynthese,
 }
 
 const stepProps = {
