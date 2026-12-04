@@ -1,0 +1,2534 @@
+{
+  "version": "2.0",
+  "date": "2026-12-01",
+  "source": "SYSCOHADA révisé (Acte uniforme 2017) — format repris de mapping_simple.json (CAC Perform)",
+  "statut": "À valider par un auditeur du cabinet.",
+  "regle_affectation": "Un compte va à l'entrée dont la clé est le plus long préfixe de son numéro. Un compte des classes 6, 7 ou 8 sans entrée n'est jamais deviné : il est signalé comme non affecté.",
+  "comptes": {
+    "101": {
+      "grouping": 10,
+      "nature": "Passif",
+      "ref": "CA",
+      "libelle": "Capital",
+      "libelle_groupe": "TOTAL CAPITAUX PROPRES ET RESSOURCES ASSIMILEES (CP)"
+    },
+    "102": {
+      "grouping": 10,
+      "nature": "Passif",
+      "ref": "CA",
+      "libelle": "Capital",
+      "libelle_groupe": "TOTAL CAPITAUX PROPRES ET RESSOURCES ASSIMILEES (CP)"
+    },
+    "103": {
+      "grouping": 10,
+      "nature": "Passif",
+      "ref": "CA",
+      "libelle": "Capital",
+      "libelle_groupe": "TOTAL CAPITAUX PROPRES ET RESSOURCES ASSIMILEES (CP)"
+    },
+    "104": {
+      "grouping": 10,
+      "nature": "Passif",
+      "ref": "CA",
+      "libelle": "Capital",
+      "libelle_groupe": "TOTAL CAPITAUX PROPRES ET RESSOURCES ASSIMILEES (CP)"
+    },
+    "105": {
+      "grouping": 10,
+      "nature": "Passif",
+      "ref": "CD",
+      "libelle": "Primes liées au capital social",
+      "libelle_groupe": "TOTAL CAPITAUX PROPRES ET RESSOURCES ASSIMILEES (CP)"
+    },
+    "106": {
+      "grouping": 10,
+      "nature": "Passif",
+      "ref": "CE",
+      "libelle": "Écarts de réévaluation",
+      "libelle_groupe": "TOTAL CAPITAUX PROPRES ET RESSOURCES ASSIMILEES (CP)"
+    },
+    "109": {
+      "grouping": 10,
+      "nature": "Passif",
+      "ref": "CB",
+      "libelle": "Apporteurs capital non appelé (-)",
+      "libelle_groupe": "TOTAL CAPITAUX PROPRES ET RESSOURCES ASSIMILEES (CP)"
+    },
+    "111": {
+      "grouping": 11,
+      "nature": "Passif",
+      "ref": "CF",
+      "libelle": "Réserves indisponibles",
+      "libelle_groupe": "TOTAL CAPITAUX PROPRES ET RESSOURCES ASSIMILEES (CP)"
+    },
+    "112": {
+      "grouping": 11,
+      "nature": "Passif",
+      "ref": "CF",
+      "libelle": "Réserves indisponibles",
+      "libelle_groupe": "TOTAL CAPITAUX PROPRES ET RESSOURCES ASSIMILEES (CP)"
+    },
+    "113": {
+      "grouping": 11,
+      "nature": "Passif",
+      "ref": "CF",
+      "libelle": "Réserves indisponibles",
+      "libelle_groupe": "TOTAL CAPITAUX PROPRES ET RESSOURCES ASSIMILEES (CP)"
+    },
+    "118": {
+      "grouping": 11,
+      "nature": "Passif",
+      "ref": "CG",
+      "libelle": "Réserves libres",
+      "libelle_groupe": "TOTAL CAPITAUX PROPRES ET RESSOURCES ASSIMILEES (CP)"
+    },
+    "12": {
+      "grouping": 12,
+      "nature": "Passif",
+      "ref": "CH",
+      "libelle": "Report à nouveau (+ ou -)",
+      "libelle_groupe": "TOTAL CAPITAUX PROPRES ET RESSOURCES ASSIMILEES (CP)"
+    },
+    "13": {
+      "grouping": 13,
+      "nature": "Passif",
+      "ref": "CJ",
+      "libelle": "Résultat net de l'exercice (bénéfice + ou perte -)",
+      "libelle_groupe": "TOTAL CAPITAUX PROPRES ET RESSOURCES ASSIMILEES (CP)"
+    },
+    "14": {
+      "grouping": 14,
+      "nature": "Passif",
+      "ref": "CL",
+      "libelle": "Subventions d'investissement",
+      "libelle_groupe": "TOTAL CAPITAUX PROPRES ET RESSOURCES ASSIMILEES (CP)"
+    },
+    "15": {
+      "grouping": 15,
+      "nature": "Passif",
+      "ref": "CM",
+      "libelle": "Provisions réglementées",
+      "libelle_groupe": "TOTAL CAPITAUX PROPRES ET RESSOURCES ASSIMILEES (CP)"
+    },
+    "16": {
+      "grouping": 16,
+      "nature": "Passif",
+      "ref": "DA",
+      "libelle": "Emprunts et dettes financières diverses",
+      "libelle_groupe": "TOTAL DETTES FINANCIERES ET RESSOURCES ASSIMILEES (DD)"
+    },
+    "17": {
+      "grouping": 17,
+      "nature": "Passif",
+      "ref": "DB",
+      "libelle": "Dettes de location-acquisition",
+      "libelle_groupe": "TOTAL DETTES FINANCIERES ET RESSOURCES ASSIMILEES (DD)"
+    },
+    "18": {
+      "grouping": 18,
+      "nature": "Passif",
+      "ref": "DA",
+      "libelle": "Emprunts et dettes financières diverses",
+      "libelle_groupe": "TOTAL DETTES FINANCIERES ET RESSOURCES ASSIMILEES (DD)"
+    },
+    "19": {
+      "grouping": 19,
+      "nature": "Passif",
+      "ref": "DC",
+      "libelle": "Provisions pour risques et charges",
+      "libelle_groupe": "TOTAL DETTES FINANCIERES ET RESSOURCES ASSIMILEES (DD)"
+    },
+    "211": {
+      "grouping": 21,
+      "nature": "Actif",
+      "ref": "AE",
+      "libelle": "Frais de développement et de prospection",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)"
+    },
+    "212": {
+      "grouping": 21,
+      "nature": "Actif",
+      "ref": "AF",
+      "libelle": "Brevets, licences, logiciels et droits similaires",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)"
+    },
+    "213": {
+      "grouping": 21,
+      "nature": "Actif",
+      "ref": "AF",
+      "libelle": "Brevets, licences, logiciels et droits similaires",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)"
+    },
+    "214": {
+      "grouping": 21,
+      "nature": "Actif",
+      "ref": "AF",
+      "libelle": "Brevets, licences, logiciels et droits similaires",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)"
+    },
+    "215": {
+      "grouping": 21,
+      "nature": "Actif",
+      "ref": "AG",
+      "libelle": "Fonds commercial et droit au bail",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)"
+    },
+    "216": {
+      "grouping": 21,
+      "nature": "Actif",
+      "ref": "AG",
+      "libelle": "Fonds commercial et droit au bail",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)"
+    },
+    "217": {
+      "grouping": 21,
+      "nature": "Actif",
+      "ref": "AH",
+      "libelle": "Autres immobilisations incorporelles",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)"
+    },
+    "218": {
+      "grouping": 21,
+      "nature": "Actif",
+      "ref": "AH",
+      "libelle": "Autres immobilisations incorporelles",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)"
+    },
+    "219": {
+      "grouping": 21,
+      "nature": "Actif",
+      "ref": "AH",
+      "libelle": "Autres immobilisations incorporelles",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)"
+    },
+    "22": {
+      "grouping": 22,
+      "nature": "Actif",
+      "ref": "AJ",
+      "libelle": "Terrains",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)"
+    },
+    "231": {
+      "grouping": 23,
+      "nature": "Actif",
+      "ref": "AK",
+      "libelle": "Bâtiments",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)"
+    },
+    "232": {
+      "grouping": 23,
+      "nature": "Actif",
+      "ref": "AK",
+      "libelle": "Bâtiments",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)"
+    },
+    "233": {
+      "grouping": 23,
+      "nature": "Actif",
+      "ref": "AK",
+      "libelle": "Bâtiments",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)"
+    },
+    "234": {
+      "grouping": 23,
+      "nature": "Actif",
+      "ref": "AL",
+      "libelle": "Aménagements, agencements et installations",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)"
+    },
+    "235": {
+      "grouping": 23,
+      "nature": "Actif",
+      "ref": "AL",
+      "libelle": "Aménagements, agencements et installations",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)"
+    },
+    "237": {
+      "grouping": 23,
+      "nature": "Actif",
+      "ref": "AK",
+      "libelle": "Bâtiments",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)"
+    },
+    "238": {
+      "grouping": 23,
+      "nature": "Actif",
+      "ref": "AL",
+      "libelle": "Aménagements, agencements et installations",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)"
+    },
+    "239": {
+      "grouping": 23,
+      "nature": "Actif",
+      "ref": "AK",
+      "libelle": "Bâtiments",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)"
+    },
+    "24": {
+      "grouping": 24,
+      "nature": "Actif",
+      "ref": "AM",
+      "libelle": "Matériel, mobilier et actifs biologiques",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)"
+    },
+    "245": {
+      "grouping": 24,
+      "nature": "Actif",
+      "ref": "AN",
+      "libelle": "Matériel de transport",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)"
+    },
+    "25": {
+      "grouping": 25,
+      "nature": "Actif",
+      "ref": "AP",
+      "libelle": "Avances et acomptes versés sur immobilisations",
+      "libelle_groupe": "TOTAL ACTIF IMMOBILISE (AZ)"
+    },
+    "26": {
+      "grouping": 26,
+      "nature": "Actif",
+      "ref": "AR",
+      "libelle": "Titres de participation",
+      "libelle_groupe": "IMMOBILISATIONS FINANCIERES (AQ)"
+    },
+    "27": {
+      "grouping": 27,
+      "nature": "Actif",
+      "ref": "AS",
+      "libelle": "Autres immobilisations financières",
+      "libelle_groupe": "IMMOBILISATIONS FINANCIERES (AQ)"
+    },
+    "281": {
+      "grouping": 28,
+      "nature": "Actif",
+      "ref": "AH",
+      "libelle": "Autres immobilisations incorporelles",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)",
+      "colonne": "amortissement"
+    },
+    "2811": {
+      "grouping": 28,
+      "nature": "Actif",
+      "ref": "AE",
+      "libelle": "Frais de développement et de prospection",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)",
+      "colonne": "amortissement"
+    },
+    "2812": {
+      "grouping": 28,
+      "nature": "Actif",
+      "ref": "AF",
+      "libelle": "Brevets, licences, logiciels et droits similaires",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)",
+      "colonne": "amortissement"
+    },
+    "2813": {
+      "grouping": 28,
+      "nature": "Actif",
+      "ref": "AF",
+      "libelle": "Brevets, licences, logiciels et droits similaires",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)",
+      "colonne": "amortissement"
+    },
+    "2814": {
+      "grouping": 28,
+      "nature": "Actif",
+      "ref": "AF",
+      "libelle": "Brevets, licences, logiciels et droits similaires",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)",
+      "colonne": "amortissement"
+    },
+    "2815": {
+      "grouping": 28,
+      "nature": "Actif",
+      "ref": "AG",
+      "libelle": "Fonds commercial et droit au bail",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)",
+      "colonne": "amortissement"
+    },
+    "2816": {
+      "grouping": 28,
+      "nature": "Actif",
+      "ref": "AG",
+      "libelle": "Fonds commercial et droit au bail",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)",
+      "colonne": "amortissement"
+    },
+    "2817": {
+      "grouping": 28,
+      "nature": "Actif",
+      "ref": "AH",
+      "libelle": "Autres immobilisations incorporelles",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)",
+      "colonne": "amortissement"
+    },
+    "2818": {
+      "grouping": 28,
+      "nature": "Actif",
+      "ref": "AH",
+      "libelle": "Autres immobilisations incorporelles",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)",
+      "colonne": "amortissement"
+    },
+    "2819": {
+      "grouping": 28,
+      "nature": "Actif",
+      "ref": "AH",
+      "libelle": "Autres immobilisations incorporelles",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)",
+      "colonne": "amortissement"
+    },
+    "282": {
+      "grouping": 28,
+      "nature": "Actif",
+      "ref": "AJ",
+      "libelle": "Terrains",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)",
+      "colonne": "amortissement"
+    },
+    "283": {
+      "grouping": 28,
+      "nature": "Actif",
+      "ref": "AK",
+      "libelle": "Bâtiments",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)",
+      "colonne": "amortissement"
+    },
+    "2831": {
+      "grouping": 28,
+      "nature": "Actif",
+      "ref": "AK",
+      "libelle": "Bâtiments",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)",
+      "colonne": "amortissement"
+    },
+    "2832": {
+      "grouping": 28,
+      "nature": "Actif",
+      "ref": "AK",
+      "libelle": "Bâtiments",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)",
+      "colonne": "amortissement"
+    },
+    "2833": {
+      "grouping": 28,
+      "nature": "Actif",
+      "ref": "AK",
+      "libelle": "Bâtiments",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)",
+      "colonne": "amortissement"
+    },
+    "2834": {
+      "grouping": 28,
+      "nature": "Actif",
+      "ref": "AL",
+      "libelle": "Aménagements, agencements et installations",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)",
+      "colonne": "amortissement"
+    },
+    "2835": {
+      "grouping": 28,
+      "nature": "Actif",
+      "ref": "AL",
+      "libelle": "Aménagements, agencements et installations",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)",
+      "colonne": "amortissement"
+    },
+    "2837": {
+      "grouping": 28,
+      "nature": "Actif",
+      "ref": "AK",
+      "libelle": "Bâtiments",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)",
+      "colonne": "amortissement"
+    },
+    "2838": {
+      "grouping": 28,
+      "nature": "Actif",
+      "ref": "AL",
+      "libelle": "Aménagements, agencements et installations",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)",
+      "colonne": "amortissement"
+    },
+    "2839": {
+      "grouping": 28,
+      "nature": "Actif",
+      "ref": "AK",
+      "libelle": "Bâtiments",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)",
+      "colonne": "amortissement"
+    },
+    "284": {
+      "grouping": 28,
+      "nature": "Actif",
+      "ref": "AM",
+      "libelle": "Matériel, mobilier et actifs biologiques",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)",
+      "colonne": "amortissement"
+    },
+    "2845": {
+      "grouping": 28,
+      "nature": "Actif",
+      "ref": "AN",
+      "libelle": "Matériel de transport",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)",
+      "colonne": "amortissement"
+    },
+    "291": {
+      "grouping": 29,
+      "nature": "Actif",
+      "ref": "AH",
+      "libelle": "Autres immobilisations incorporelles",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)",
+      "colonne": "amortissement"
+    },
+    "2911": {
+      "grouping": 29,
+      "nature": "Actif",
+      "ref": "AE",
+      "libelle": "Frais de développement et de prospection",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)",
+      "colonne": "amortissement"
+    },
+    "2912": {
+      "grouping": 29,
+      "nature": "Actif",
+      "ref": "AF",
+      "libelle": "Brevets, licences, logiciels et droits similaires",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)",
+      "colonne": "amortissement"
+    },
+    "2913": {
+      "grouping": 29,
+      "nature": "Actif",
+      "ref": "AF",
+      "libelle": "Brevets, licences, logiciels et droits similaires",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)",
+      "colonne": "amortissement"
+    },
+    "2914": {
+      "grouping": 29,
+      "nature": "Actif",
+      "ref": "AF",
+      "libelle": "Brevets, licences, logiciels et droits similaires",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)",
+      "colonne": "amortissement"
+    },
+    "2915": {
+      "grouping": 29,
+      "nature": "Actif",
+      "ref": "AG",
+      "libelle": "Fonds commercial et droit au bail",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)",
+      "colonne": "amortissement"
+    },
+    "2916": {
+      "grouping": 29,
+      "nature": "Actif",
+      "ref": "AG",
+      "libelle": "Fonds commercial et droit au bail",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)",
+      "colonne": "amortissement"
+    },
+    "2917": {
+      "grouping": 29,
+      "nature": "Actif",
+      "ref": "AH",
+      "libelle": "Autres immobilisations incorporelles",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)",
+      "colonne": "amortissement"
+    },
+    "2918": {
+      "grouping": 29,
+      "nature": "Actif",
+      "ref": "AH",
+      "libelle": "Autres immobilisations incorporelles",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)",
+      "colonne": "amortissement"
+    },
+    "2919": {
+      "grouping": 29,
+      "nature": "Actif",
+      "ref": "AH",
+      "libelle": "Autres immobilisations incorporelles",
+      "libelle_groupe": "IMMOBILISATIONS INCORPORELLES (AD)",
+      "colonne": "amortissement"
+    },
+    "292": {
+      "grouping": 29,
+      "nature": "Actif",
+      "ref": "AJ",
+      "libelle": "Terrains",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)",
+      "colonne": "amortissement"
+    },
+    "293": {
+      "grouping": 29,
+      "nature": "Actif",
+      "ref": "AK",
+      "libelle": "Bâtiments",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)",
+      "colonne": "amortissement"
+    },
+    "2931": {
+      "grouping": 29,
+      "nature": "Actif",
+      "ref": "AK",
+      "libelle": "Bâtiments",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)",
+      "colonne": "amortissement"
+    },
+    "2932": {
+      "grouping": 29,
+      "nature": "Actif",
+      "ref": "AK",
+      "libelle": "Bâtiments",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)",
+      "colonne": "amortissement"
+    },
+    "2933": {
+      "grouping": 29,
+      "nature": "Actif",
+      "ref": "AK",
+      "libelle": "Bâtiments",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)",
+      "colonne": "amortissement"
+    },
+    "2934": {
+      "grouping": 29,
+      "nature": "Actif",
+      "ref": "AL",
+      "libelle": "Aménagements, agencements et installations",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)",
+      "colonne": "amortissement"
+    },
+    "2935": {
+      "grouping": 29,
+      "nature": "Actif",
+      "ref": "AL",
+      "libelle": "Aménagements, agencements et installations",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)",
+      "colonne": "amortissement"
+    },
+    "2937": {
+      "grouping": 29,
+      "nature": "Actif",
+      "ref": "AK",
+      "libelle": "Bâtiments",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)",
+      "colonne": "amortissement"
+    },
+    "2938": {
+      "grouping": 29,
+      "nature": "Actif",
+      "ref": "AL",
+      "libelle": "Aménagements, agencements et installations",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)",
+      "colonne": "amortissement"
+    },
+    "2939": {
+      "grouping": 29,
+      "nature": "Actif",
+      "ref": "AK",
+      "libelle": "Bâtiments",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)",
+      "colonne": "amortissement"
+    },
+    "294": {
+      "grouping": 29,
+      "nature": "Actif",
+      "ref": "AM",
+      "libelle": "Matériel, mobilier et actifs biologiques",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)",
+      "colonne": "amortissement"
+    },
+    "2945": {
+      "grouping": 29,
+      "nature": "Actif",
+      "ref": "AN",
+      "libelle": "Matériel de transport",
+      "libelle_groupe": "IMMOBILISATIONS CORPORELLES (AI)",
+      "colonne": "amortissement"
+    },
+    "295": {
+      "grouping": 29,
+      "nature": "Actif",
+      "ref": "AP",
+      "libelle": "Avances et acomptes versés sur immobilisations",
+      "libelle_groupe": "TOTAL ACTIF IMMOBILISE (AZ)",
+      "colonne": "amortissement"
+    },
+    "296": {
+      "grouping": 29,
+      "nature": "Actif",
+      "ref": "AR",
+      "libelle": "Titres de participation",
+      "libelle_groupe": "IMMOBILISATIONS FINANCIERES (AQ)",
+      "colonne": "amortissement"
+    },
+    "297": {
+      "grouping": 29,
+      "nature": "Actif",
+      "ref": "AS",
+      "libelle": "Autres immobilisations financières",
+      "libelle_groupe": "IMMOBILISATIONS FINANCIERES (AQ)",
+      "colonne": "amortissement"
+    },
+    "31": {
+      "grouping": 31,
+      "nature": "Actif",
+      "ref": "BB",
+      "libelle": "Stocks et encours",
+      "libelle_groupe": "TOTAL ACTIF CIRCULANT (BK)"
+    },
+    "32": {
+      "grouping": 32,
+      "nature": "Actif",
+      "ref": "BB",
+      "libelle": "Stocks et encours",
+      "libelle_groupe": "TOTAL ACTIF CIRCULANT (BK)"
+    },
+    "33": {
+      "grouping": 33,
+      "nature": "Actif",
+      "ref": "BB",
+      "libelle": "Stocks et encours",
+      "libelle_groupe": "TOTAL ACTIF CIRCULANT (BK)"
+    },
+    "34": {
+      "grouping": 34,
+      "nature": "Actif",
+      "ref": "BB",
+      "libelle": "Stocks et encours",
+      "libelle_groupe": "TOTAL ACTIF CIRCULANT (BK)"
+    },
+    "35": {
+      "grouping": 35,
+      "nature": "Actif",
+      "ref": "BB",
+      "libelle": "Stocks et encours",
+      "libelle_groupe": "TOTAL ACTIF CIRCULANT (BK)"
+    },
+    "36": {
+      "grouping": 36,
+      "nature": "Actif",
+      "ref": "BB",
+      "libelle": "Stocks et encours",
+      "libelle_groupe": "TOTAL ACTIF CIRCULANT (BK)"
+    },
+    "37": {
+      "grouping": 37,
+      "nature": "Actif",
+      "ref": "BB",
+      "libelle": "Stocks et encours",
+      "libelle_groupe": "TOTAL ACTIF CIRCULANT (BK)"
+    },
+    "38": {
+      "grouping": 38,
+      "nature": "Actif",
+      "ref": "BB",
+      "libelle": "Stocks et encours",
+      "libelle_groupe": "TOTAL ACTIF CIRCULANT (BK)"
+    },
+    "39": {
+      "grouping": 39,
+      "nature": "Actif",
+      "ref": "BB",
+      "libelle": "Stocks et encours",
+      "libelle_groupe": "TOTAL ACTIF CIRCULANT (BK)",
+      "colonne": "amortissement"
+    },
+    "40": {
+      "grouping": 40,
+      "nature": "Passif",
+      "ref": "DJ",
+      "libelle": "Fournisseurs d'exploitation",
+      "libelle_groupe": "TOTAL PASSIF CIRCULANT (DP)",
+      "ref_sens_contraire": "BH"
+    },
+    "409": {
+      "grouping": 40,
+      "nature": "Actif",
+      "ref": "BH",
+      "libelle": "Fournisseurs, avances versées",
+      "libelle_groupe": "CREANCES ET EMPLOIS ASSIMILES (BG)",
+      "ref_sens_contraire": "DJ"
+    },
+    "41": {
+      "grouping": 41,
+      "nature": "Actif",
+      "ref": "BI",
+      "libelle": "Clients",
+      "libelle_groupe": "CREANCES ET EMPLOIS ASSIMILES (BG)",
+      "ref_sens_contraire": "DI"
+    },
+    "419": {
+      "grouping": 41,
+      "nature": "Passif",
+      "ref": "DI",
+      "libelle": "Clients, avances reçues",
+      "libelle_groupe": "TOTAL PASSIF CIRCULANT (DP)",
+      "ref_sens_contraire": "BI"
+    },
+    "42": {
+      "grouping": 42,
+      "nature": "Passif",
+      "ref": "DK",
+      "libelle": "Dettes fiscales et sociales",
+      "libelle_groupe": "TOTAL PASSIF CIRCULANT (DP)",
+      "ref_sens_contraire": "BJ"
+    },
+    "43": {
+      "grouping": 43,
+      "nature": "Passif",
+      "ref": "DK",
+      "libelle": "Dettes fiscales et sociales",
+      "libelle_groupe": "TOTAL PASSIF CIRCULANT (DP)",
+      "ref_sens_contraire": "BJ"
+    },
+    "44": {
+      "grouping": 44,
+      "nature": "Passif",
+      "ref": "DK",
+      "libelle": "Dettes fiscales et sociales",
+      "libelle_groupe": "TOTAL PASSIF CIRCULANT (DP)",
+      "ref_sens_contraire": "BJ"
+    },
+    "45": {
+      "grouping": 45,
+      "nature": "Actif",
+      "ref": "BJ",
+      "libelle": "Autres créances",
+      "libelle_groupe": "CREANCES ET EMPLOIS ASSIMILES (BG)",
+      "ref_sens_contraire": "DM"
+    },
+    "46": {
+      "grouping": 46,
+      "nature": "Passif",
+      "ref": "DM",
+      "libelle": "Autres dettes",
+      "libelle_groupe": "TOTAL PASSIF CIRCULANT (DP)",
+      "ref_sens_contraire": "BJ"
+    },
+    "47": {
+      "grouping": 47,
+      "nature": "Actif",
+      "ref": "BJ",
+      "libelle": "Autres créances",
+      "libelle_groupe": "CREANCES ET EMPLOIS ASSIMILES (BG)",
+      "ref_sens_contraire": "DM"
+    },
+    "476": {
+      "grouping": 47,
+      "nature": "Actif",
+      "ref": "BJ",
+      "libelle": "Autres créances",
+      "libelle_groupe": "CREANCES ET EMPLOIS ASSIMILES (BG)",
+      "ref_sens_contraire": "DM"
+    },
+    "477": {
+      "grouping": 47,
+      "nature": "Passif",
+      "ref": "DM",
+      "libelle": "Autres dettes",
+      "libelle_groupe": "TOTAL PASSIF CIRCULANT (DP)",
+      "ref_sens_contraire": "BJ"
+    },
+    "478": {
+      "grouping": 47,
+      "nature": "Actif",
+      "ref": "BU",
+      "libelle": "Écart de conversion-Actif",
+      "libelle_groupe": "TOTAL GENERAL ACTIF (BZ)"
+    },
+    "479": {
+      "grouping": 47,
+      "nature": "Passif",
+      "ref": "DV",
+      "libelle": "Écart de conversion-Passif",
+      "libelle_groupe": "TOTAL GENERAL PASSIF (DZ)"
+    },
+    "48": {
+      "grouping": 48,
+      "nature": "Actif",
+      "ref": "BA",
+      "libelle": "Actif circulant HAO",
+      "libelle_groupe": "TOTAL ACTIF CIRCULANT (BK)",
+      "ref_sens_contraire": "DH"
+    },
+    "481": {
+      "grouping": 48,
+      "nature": "Passif",
+      "ref": "DH",
+      "libelle": "Dettes circulantes HAO",
+      "libelle_groupe": "TOTAL PASSIF CIRCULANT (DP)",
+      "ref_sens_contraire": "BA"
+    },
+    "482": {
+      "grouping": 48,
+      "nature": "Passif",
+      "ref": "DH",
+      "libelle": "Dettes circulantes HAO",
+      "libelle_groupe": "TOTAL PASSIF CIRCULANT (DP)",
+      "ref_sens_contraire": "BA"
+    },
+    "483": {
+      "grouping": 48,
+      "nature": "Passif",
+      "ref": "DH",
+      "libelle": "Dettes circulantes HAO",
+      "libelle_groupe": "TOTAL PASSIF CIRCULANT (DP)",
+      "ref_sens_contraire": "BA"
+    },
+    "484": {
+      "grouping": 48,
+      "nature": "Passif",
+      "ref": "DH",
+      "libelle": "Dettes circulantes HAO",
+      "libelle_groupe": "TOTAL PASSIF CIRCULANT (DP)",
+      "ref_sens_contraire": "BA"
+    },
+    "485": {
+      "grouping": 48,
+      "nature": "Actif",
+      "ref": "BA",
+      "libelle": "Actif circulant HAO",
+      "libelle_groupe": "TOTAL ACTIF CIRCULANT (BK)",
+      "ref_sens_contraire": "DH"
+    },
+    "486": {
+      "grouping": 48,
+      "nature": "Actif",
+      "ref": "BA",
+      "libelle": "Actif circulant HAO",
+      "libelle_groupe": "TOTAL ACTIF CIRCULANT (BK)",
+      "ref_sens_contraire": "DH"
+    },
+    "488": {
+      "grouping": 48,
+      "nature": "Actif",
+      "ref": "BA",
+      "libelle": "Actif circulant HAO",
+      "libelle_groupe": "TOTAL ACTIF CIRCULANT (BK)",
+      "ref_sens_contraire": "DH"
+    },
+    "49": {
+      "grouping": 49,
+      "nature": "Actif",
+      "ref": "BJ",
+      "libelle": "Autres créances",
+      "libelle_groupe": "CREANCES ET EMPLOIS ASSIMILES (BG)",
+      "colonne": "amortissement"
+    },
+    "490": {
+      "grouping": 49,
+      "nature": "Actif",
+      "ref": "BH",
+      "libelle": "Fournisseurs, avances versées",
+      "libelle_groupe": "CREANCES ET EMPLOIS ASSIMILES (BG)",
+      "colonne": "amortissement"
+    },
+    "491": {
+      "grouping": 49,
+      "nature": "Actif",
+      "ref": "BI",
+      "libelle": "Clients",
+      "libelle_groupe": "CREANCES ET EMPLOIS ASSIMILES (BG)",
+      "colonne": "amortissement"
+    },
+    "498": {
+      "grouping": 49,
+      "nature": "Actif",
+      "ref": "BA",
+      "libelle": "Actif circulant HAO",
+      "libelle_groupe": "TOTAL ACTIF CIRCULANT (BK)",
+      "colonne": "amortissement"
+    },
+    "499": {
+      "grouping": 49,
+      "nature": "Passif",
+      "ref": "DN",
+      "libelle": "Provisions pour risques à court terme",
+      "libelle_groupe": "TOTAL PASSIF CIRCULANT (DP)"
+    },
+    "50": {
+      "grouping": 50,
+      "nature": "Actif",
+      "ref": "BQ",
+      "libelle": "Titres de placement",
+      "libelle_groupe": "TOTAL TRESORERIE-ACTIF (BT)"
+    },
+    "51": {
+      "grouping": 51,
+      "nature": "Actif",
+      "ref": "BR",
+      "libelle": "Valeurs à encaisser",
+      "libelle_groupe": "TOTAL TRESORERIE-ACTIF (BT)"
+    },
+    "52": {
+      "grouping": 52,
+      "nature": "Actif",
+      "ref": "BS",
+      "libelle": "Banques, chèques postaux, caisse et assimilés",
+      "libelle_groupe": "TOTAL TRESORERIE-ACTIF (BT)",
+      "ref_sens_contraire": "DR"
+    },
+    "53": {
+      "grouping": 53,
+      "nature": "Actif",
+      "ref": "BS",
+      "libelle": "Banques, chèques postaux, caisse et assimilés",
+      "libelle_groupe": "TOTAL TRESORERIE-ACTIF (BT)",
+      "ref_sens_contraire": "DR"
+    },
+    "54": {
+      "grouping": 54,
+      "nature": "Actif",
+      "ref": "BS",
+      "libelle": "Banques, chèques postaux, caisse et assimilés",
+      "libelle_groupe": "TOTAL TRESORERIE-ACTIF (BT)",
+      "ref_sens_contraire": "DR"
+    },
+    "55": {
+      "grouping": 55,
+      "nature": "Actif",
+      "ref": "BS",
+      "libelle": "Banques, chèques postaux, caisse et assimilés",
+      "libelle_groupe": "TOTAL TRESORERIE-ACTIF (BT)",
+      "ref_sens_contraire": "DR"
+    },
+    "56": {
+      "grouping": 56,
+      "nature": "Passif",
+      "ref": "DR",
+      "libelle": "Banques, établissements financiers et crédits de trésorerie",
+      "libelle_groupe": "TOTAL TRESORERIE-PASSIF (DT)",
+      "ref_sens_contraire": "BS"
+    },
+    "564": {
+      "grouping": 56,
+      "nature": "Passif",
+      "ref": "DQ",
+      "libelle": "Banques, crédits d'escompte",
+      "libelle_groupe": "TOTAL TRESORERIE-PASSIF (DT)",
+      "ref_sens_contraire": "BS"
+    },
+    "565": {
+      "grouping": 56,
+      "nature": "Passif",
+      "ref": "DQ",
+      "libelle": "Banques, crédits d'escompte",
+      "libelle_groupe": "TOTAL TRESORERIE-PASSIF (DT)",
+      "ref_sens_contraire": "BS"
+    },
+    "57": {
+      "grouping": 57,
+      "nature": "Actif",
+      "ref": "BS",
+      "libelle": "Banques, chèques postaux, caisse et assimilés",
+      "libelle_groupe": "TOTAL TRESORERIE-ACTIF (BT)",
+      "ref_sens_contraire": "DR"
+    },
+    "58": {
+      "grouping": 58,
+      "nature": "Actif",
+      "ref": "BS",
+      "libelle": "Banques, chèques postaux, caisse et assimilés",
+      "libelle_groupe": "TOTAL TRESORERIE-ACTIF (BT)",
+      "ref_sens_contraire": "DR"
+    },
+    "59": {
+      "grouping": 59,
+      "nature": "Actif",
+      "ref": "BS",
+      "libelle": "Banques, chèques postaux, caisse et assimilés",
+      "libelle_groupe": "TOTAL TRESORERIE-ACTIF (BT)",
+      "colonne": "amortissement"
+    },
+    "590": {
+      "grouping": 59,
+      "nature": "Actif",
+      "ref": "BQ",
+      "libelle": "Titres de placement",
+      "libelle_groupe": "TOTAL TRESORERIE-ACTIF (BT)",
+      "colonne": "amortissement"
+    },
+    "591": {
+      "grouping": 59,
+      "nature": "Actif",
+      "ref": "BR",
+      "libelle": "Valeurs à encaisser",
+      "libelle_groupe": "TOTAL TRESORERIE-ACTIF (BT)",
+      "colonne": "amortissement"
+    },
+    "599": {
+      "grouping": 59,
+      "nature": "Passif",
+      "ref": "DN",
+      "libelle": "Provisions pour risques à court terme",
+      "libelle_groupe": "TOTAL PASSIF CIRCULANT (DP)"
+    },
+    "601": {
+      "grouping": 60,
+      "nature": "Compte de résultat",
+      "ref": "RA",
+      "libelle": "Achats de marchandises",
+      "libelle_groupe": "MARGE COMMERCIALE (XA = TA - RA - RB)"
+    },
+    "602": {
+      "grouping": 60,
+      "nature": "Compte de résultat",
+      "ref": "RC",
+      "libelle": "Achats de matières premières et fournitures liées",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "6031": {
+      "grouping": 60,
+      "nature": "Compte de résultat",
+      "ref": "RB",
+      "libelle": "Variation de stocks de marchandises",
+      "libelle_groupe": "MARGE COMMERCIALE (XA = TA - RA - RB)"
+    },
+    "6032": {
+      "grouping": 60,
+      "nature": "Compte de résultat",
+      "ref": "RD",
+      "libelle": "Variation de stocks de matières premières et fournitures liées",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "6033": {
+      "grouping": 60,
+      "nature": "Compte de résultat",
+      "ref": "RF",
+      "libelle": "Variation de stocks d'autres approvisionnements",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "604": {
+      "grouping": 60,
+      "nature": "Compte de résultat",
+      "ref": "RE",
+      "libelle": "Autres achats",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "605": {
+      "grouping": 60,
+      "nature": "Compte de résultat",
+      "ref": "RE",
+      "libelle": "Autres achats",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "608": {
+      "grouping": 60,
+      "nature": "Compte de résultat",
+      "ref": "RE",
+      "libelle": "Autres achats",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "61": {
+      "grouping": 61,
+      "nature": "Compte de résultat",
+      "ref": "RG",
+      "libelle": "Transports",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "62": {
+      "grouping": 62,
+      "nature": "Compte de résultat",
+      "ref": "RH",
+      "libelle": "Services extérieurs",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "63": {
+      "grouping": 63,
+      "nature": "Compte de résultat",
+      "ref": "RH",
+      "libelle": "Services extérieurs",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "64": {
+      "grouping": 64,
+      "nature": "Compte de résultat",
+      "ref": "RI",
+      "libelle": "Impôts et taxes",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "65": {
+      "grouping": 65,
+      "nature": "Compte de résultat",
+      "ref": "RJ",
+      "libelle": "Autres charges",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "66": {
+      "grouping": 66,
+      "nature": "Compte de résultat",
+      "ref": "RK",
+      "libelle": "Charges de personnel",
+      "libelle_groupe": "EXCEDENT BRUT D'EXPLOITATION (XD = XC - RK)"
+    },
+    "67": {
+      "grouping": 67,
+      "nature": "Compte de résultat",
+      "ref": "RM",
+      "libelle": "Frais financiers et charges assimilées",
+      "libelle_groupe": "RESULTAT FINANCIER (XF = TK + TL + TM - RM - RN)"
+    },
+    "68": {
+      "grouping": 68,
+      "nature": "Compte de résultat",
+      "ref": "RL",
+      "libelle": "Dotations aux amortissements, aux provisions et dépréciations",
+      "libelle_groupe": "RESULTAT D'EXPLOITATION (XE = XD + TJ - RL)"
+    },
+    "691": {
+      "grouping": 69,
+      "nature": "Compte de résultat",
+      "ref": "RL",
+      "libelle": "Dotations aux amortissements, aux provisions et dépréciations",
+      "libelle_groupe": "RESULTAT D'EXPLOITATION (XE = XD + TJ - RL)"
+    },
+    "697": {
+      "grouping": 69,
+      "nature": "Compte de résultat",
+      "ref": "RN",
+      "libelle": "Dotations aux provisions et aux dépréciations financières",
+      "libelle_groupe": "RESULTAT FINANCIER (XF = TK + TL + TM - RM - RN)"
+    },
+    "701": {
+      "grouping": 70,
+      "nature": "Compte de résultat",
+      "ref": "TA",
+      "libelle": "Ventes de marchandises",
+      "libelle_groupe": "MARGE COMMERCIALE (XA = TA - RA - RB)"
+    },
+    "702": {
+      "grouping": 70,
+      "nature": "Compte de résultat",
+      "ref": "TB",
+      "libelle": "Ventes de produits fabriqués",
+      "libelle_groupe": "CHIFFRE D'AFFAIRES (XB = TA + TB + TC + TD)"
+    },
+    "703": {
+      "grouping": 70,
+      "nature": "Compte de résultat",
+      "ref": "TB",
+      "libelle": "Ventes de produits fabriqués",
+      "libelle_groupe": "CHIFFRE D'AFFAIRES (XB = TA + TB + TC + TD)"
+    },
+    "704": {
+      "grouping": 70,
+      "nature": "Compte de résultat",
+      "ref": "TB",
+      "libelle": "Ventes de produits fabriqués",
+      "libelle_groupe": "CHIFFRE D'AFFAIRES (XB = TA + TB + TC + TD)"
+    },
+    "705": {
+      "grouping": 70,
+      "nature": "Compte de résultat",
+      "ref": "TC",
+      "libelle": "Travaux, services vendus",
+      "libelle_groupe": "CHIFFRE D'AFFAIRES (XB = TA + TB + TC + TD)"
+    },
+    "706": {
+      "grouping": 70,
+      "nature": "Compte de résultat",
+      "ref": "TC",
+      "libelle": "Travaux, services vendus",
+      "libelle_groupe": "CHIFFRE D'AFFAIRES (XB = TA + TB + TC + TD)"
+    },
+    "707": {
+      "grouping": 70,
+      "nature": "Compte de résultat",
+      "ref": "TD",
+      "libelle": "Produits accessoires",
+      "libelle_groupe": "CHIFFRE D'AFFAIRES (XB = TA + TB + TC + TD)"
+    },
+    "71": {
+      "grouping": 71,
+      "nature": "Compte de résultat",
+      "ref": "TG",
+      "libelle": "Subventions d'exploitation",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "72": {
+      "grouping": 72,
+      "nature": "Compte de résultat",
+      "ref": "TF",
+      "libelle": "Production immobilisée",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "73": {
+      "grouping": 73,
+      "nature": "Compte de résultat",
+      "ref": "TE",
+      "libelle": "Production stockée (ou déstockage)",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "75": {
+      "grouping": 75,
+      "nature": "Compte de résultat",
+      "ref": "TH",
+      "libelle": "Autres produits",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "77": {
+      "grouping": 77,
+      "nature": "Compte de résultat",
+      "ref": "TK",
+      "libelle": "Revenus financiers et assimilés",
+      "libelle_groupe": "RESULTAT FINANCIER (XF = TK + TL + TM - RM - RN)"
+    },
+    "781": {
+      "grouping": 78,
+      "nature": "Compte de résultat",
+      "ref": "TI",
+      "libelle": "Transferts de charges d'exploitation",
+      "libelle_groupe": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "787": {
+      "grouping": 78,
+      "nature": "Compte de résultat",
+      "ref": "TM",
+      "libelle": "Transferts de charges financières",
+      "libelle_groupe": "RESULTAT FINANCIER (XF = TK + TL + TM - RM - RN)"
+    },
+    "791": {
+      "grouping": 79,
+      "nature": "Compte de résultat",
+      "ref": "TJ",
+      "libelle": "Reprises d'amortissements, de provisions et dépréciations",
+      "libelle_groupe": "RESULTAT D'EXPLOITATION (XE = XD + TJ - RL)"
+    },
+    "797": {
+      "grouping": 79,
+      "nature": "Compte de résultat",
+      "ref": "TL",
+      "libelle": "Reprises de provisions et dépréciations financières",
+      "libelle_groupe": "RESULTAT FINANCIER (XF = TK + TL + TM - RM - RN)"
+    },
+    "798": {
+      "grouping": 79,
+      "nature": "Compte de résultat",
+      "ref": "TJ",
+      "libelle": "Reprises d'amortissements, de provisions et dépréciations",
+      "libelle_groupe": "RESULTAT D'EXPLOITATION (XE = XD + TJ - RL)"
+    },
+    "799": {
+      "grouping": 79,
+      "nature": "Compte de résultat",
+      "ref": "TJ",
+      "libelle": "Reprises d'amortissements, de provisions et dépréciations",
+      "libelle_groupe": "RESULTAT D'EXPLOITATION (XE = XD + TJ - RL)"
+    },
+    "81": {
+      "grouping": 81,
+      "nature": "Compte de résultat",
+      "ref": "RO",
+      "libelle": "Valeurs comptables des cessions d'immobilisations",
+      "libelle_groupe": "RESULTAT HORS ACTIVITES ORDINAIRES (XH = TN + TO - RO - RP)"
+    },
+    "82": {
+      "grouping": 82,
+      "nature": "Compte de résultat",
+      "ref": "TN",
+      "libelle": "Produits des cessions d'immobilisations",
+      "libelle_groupe": "RESULTAT HORS ACTIVITES ORDINAIRES (XH = TN + TO - RO - RP)"
+    },
+    "83": {
+      "grouping": 83,
+      "nature": "Compte de résultat",
+      "ref": "RP",
+      "libelle": "Autres charges HAO",
+      "libelle_groupe": "RESULTAT HORS ACTIVITES ORDINAIRES (XH = TN + TO - RO - RP)"
+    },
+    "84": {
+      "grouping": 84,
+      "nature": "Compte de résultat",
+      "ref": "TO",
+      "libelle": "Autres produits HAO",
+      "libelle_groupe": "RESULTAT HORS ACTIVITES ORDINAIRES (XH = TN + TO - RO - RP)"
+    },
+    "85": {
+      "grouping": 85,
+      "nature": "Compte de résultat",
+      "ref": "RP",
+      "libelle": "Autres charges HAO",
+      "libelle_groupe": "RESULTAT HORS ACTIVITES ORDINAIRES (XH = TN + TO - RO - RP)"
+    },
+    "86": {
+      "grouping": 86,
+      "nature": "Compte de résultat",
+      "ref": "TO",
+      "libelle": "Autres produits HAO",
+      "libelle_groupe": "RESULTAT HORS ACTIVITES ORDINAIRES (XH = TN + TO - RO - RP)"
+    },
+    "87": {
+      "grouping": 87,
+      "nature": "Compte de résultat",
+      "ref": "RQ",
+      "libelle": "Participation des travailleurs",
+      "libelle_groupe": "RESULTAT NET (XI = XG + XH - RQ - RS)"
+    },
+    "88": {
+      "grouping": 88,
+      "nature": "Compte de résultat",
+      "ref": "TO",
+      "libelle": "Autres produits HAO",
+      "libelle_groupe": "RESULTAT HORS ACTIVITES ORDINAIRES (XH = TN + TO - RO - RP)"
+    },
+    "89": {
+      "grouping": 89,
+      "nature": "Compte de résultat",
+      "ref": "RS",
+      "libelle": "Impôts sur le résultat",
+      "libelle_groupe": "RESULTAT NET (XI = XG + XH - RQ - RS)"
+    }
+  },
+  "grands_groupes": {
+    "10": {
+      "sous_comptes": [
+        "10"
+      ],
+      "nature": "Passif",
+      "refs": [
+        "CA",
+        "CB",
+        "CD",
+        "CE"
+      ],
+      "libelle": "TOTAL CAPITAUX PROPRES ET RESSOURCES ASSIMILEES (CP)"
+    },
+    "11": {
+      "sous_comptes": [
+        "11"
+      ],
+      "nature": "Passif",
+      "refs": [
+        "CF",
+        "CG"
+      ],
+      "libelle": "TOTAL CAPITAUX PROPRES ET RESSOURCES ASSIMILEES (CP)"
+    },
+    "12": {
+      "sous_comptes": [
+        "12"
+      ],
+      "nature": "Passif",
+      "refs": [
+        "CH"
+      ],
+      "libelle": "TOTAL CAPITAUX PROPRES ET RESSOURCES ASSIMILEES (CP)"
+    },
+    "13": {
+      "sous_comptes": [
+        "13"
+      ],
+      "nature": "Passif",
+      "refs": [
+        "CJ"
+      ],
+      "libelle": "TOTAL CAPITAUX PROPRES ET RESSOURCES ASSIMILEES (CP)"
+    },
+    "14": {
+      "sous_comptes": [
+        "14"
+      ],
+      "nature": "Passif",
+      "refs": [
+        "CL"
+      ],
+      "libelle": "TOTAL CAPITAUX PROPRES ET RESSOURCES ASSIMILEES (CP)"
+    },
+    "15": {
+      "sous_comptes": [
+        "15"
+      ],
+      "nature": "Passif",
+      "refs": [
+        "CM"
+      ],
+      "libelle": "TOTAL CAPITAUX PROPRES ET RESSOURCES ASSIMILEES (CP)"
+    },
+    "16": {
+      "sous_comptes": [
+        "16"
+      ],
+      "nature": "Passif",
+      "refs": [
+        "DA"
+      ],
+      "libelle": "TOTAL DETTES FINANCIERES ET RESSOURCES ASSIMILEES (DD)"
+    },
+    "17": {
+      "sous_comptes": [
+        "17"
+      ],
+      "nature": "Passif",
+      "refs": [
+        "DB"
+      ],
+      "libelle": "TOTAL DETTES FINANCIERES ET RESSOURCES ASSIMILEES (DD)"
+    },
+    "18": {
+      "sous_comptes": [
+        "18"
+      ],
+      "nature": "Passif",
+      "refs": [
+        "DA"
+      ],
+      "libelle": "TOTAL DETTES FINANCIERES ET RESSOURCES ASSIMILEES (DD)"
+    },
+    "19": {
+      "sous_comptes": [
+        "19"
+      ],
+      "nature": "Passif",
+      "refs": [
+        "DC"
+      ],
+      "libelle": "TOTAL DETTES FINANCIERES ET RESSOURCES ASSIMILEES (DD)"
+    },
+    "21": {
+      "sous_comptes": [
+        "21"
+      ],
+      "nature": "Actif",
+      "refs": [
+        "AE",
+        "AF",
+        "AG",
+        "AH"
+      ],
+      "libelle": "IMMOBILISATIONS INCORPORELLES (AD)"
+    },
+    "22": {
+      "sous_comptes": [
+        "22"
+      ],
+      "nature": "Actif",
+      "refs": [
+        "AJ"
+      ],
+      "libelle": "IMMOBILISATIONS CORPORELLES (AI)"
+    },
+    "23": {
+      "sous_comptes": [
+        "23"
+      ],
+      "nature": "Actif",
+      "refs": [
+        "AK",
+        "AL"
+      ],
+      "libelle": "IMMOBILISATIONS CORPORELLES (AI)"
+    },
+    "24": {
+      "sous_comptes": [
+        "24"
+      ],
+      "nature": "Actif",
+      "refs": [
+        "AM",
+        "AN"
+      ],
+      "libelle": "IMMOBILISATIONS CORPORELLES (AI)"
+    },
+    "25": {
+      "sous_comptes": [
+        "25"
+      ],
+      "nature": "Actif",
+      "refs": [
+        "AP"
+      ],
+      "libelle": "TOTAL ACTIF IMMOBILISE (AZ)"
+    },
+    "26": {
+      "sous_comptes": [
+        "26"
+      ],
+      "nature": "Actif",
+      "refs": [
+        "AR"
+      ],
+      "libelle": "IMMOBILISATIONS FINANCIERES (AQ)"
+    },
+    "27": {
+      "sous_comptes": [
+        "27"
+      ],
+      "nature": "Actif",
+      "refs": [
+        "AS"
+      ],
+      "libelle": "IMMOBILISATIONS FINANCIERES (AQ)"
+    },
+    "28": {
+      "sous_comptes": [
+        "28"
+      ],
+      "nature": "Actif",
+      "refs": [
+        "AE",
+        "AF",
+        "AG",
+        "AH",
+        "AJ",
+        "AK",
+        "AL",
+        "AM",
+        "AN"
+      ],
+      "libelle": "PLUSIEURS GROUPES"
+    },
+    "29": {
+      "sous_comptes": [
+        "29"
+      ],
+      "nature": "Actif",
+      "refs": [
+        "AE",
+        "AF",
+        "AG",
+        "AH",
+        "AJ",
+        "AK",
+        "AL",
+        "AM",
+        "AN",
+        "AP",
+        "AR",
+        "AS"
+      ],
+      "libelle": "PLUSIEURS GROUPES"
+    },
+    "31": {
+      "sous_comptes": [
+        "31"
+      ],
+      "nature": "Actif",
+      "refs": [
+        "BB"
+      ],
+      "libelle": "TOTAL ACTIF CIRCULANT (BK)"
+    },
+    "32": {
+      "sous_comptes": [
+        "32"
+      ],
+      "nature": "Actif",
+      "refs": [
+        "BB"
+      ],
+      "libelle": "TOTAL ACTIF CIRCULANT (BK)"
+    },
+    "33": {
+      "sous_comptes": [
+        "33"
+      ],
+      "nature": "Actif",
+      "refs": [
+        "BB"
+      ],
+      "libelle": "TOTAL ACTIF CIRCULANT (BK)"
+    },
+    "34": {
+      "sous_comptes": [
+        "34"
+      ],
+      "nature": "Actif",
+      "refs": [
+        "BB"
+      ],
+      "libelle": "TOTAL ACTIF CIRCULANT (BK)"
+    },
+    "35": {
+      "sous_comptes": [
+        "35"
+      ],
+      "nature": "Actif",
+      "refs": [
+        "BB"
+      ],
+      "libelle": "TOTAL ACTIF CIRCULANT (BK)"
+    },
+    "36": {
+      "sous_comptes": [
+        "36"
+      ],
+      "nature": "Actif",
+      "refs": [
+        "BB"
+      ],
+      "libelle": "TOTAL ACTIF CIRCULANT (BK)"
+    },
+    "37": {
+      "sous_comptes": [
+        "37"
+      ],
+      "nature": "Actif",
+      "refs": [
+        "BB"
+      ],
+      "libelle": "TOTAL ACTIF CIRCULANT (BK)"
+    },
+    "38": {
+      "sous_comptes": [
+        "38"
+      ],
+      "nature": "Actif",
+      "refs": [
+        "BB"
+      ],
+      "libelle": "TOTAL ACTIF CIRCULANT (BK)"
+    },
+    "39": {
+      "sous_comptes": [
+        "39"
+      ],
+      "nature": "Actif",
+      "refs": [
+        "BB"
+      ],
+      "libelle": "TOTAL ACTIF CIRCULANT (BK)"
+    },
+    "40": {
+      "sous_comptes": [
+        "40"
+      ],
+      "nature": "Mixte",
+      "refs": [
+        "BH",
+        "DJ"
+      ],
+      "libelle": "PLUSIEURS GROUPES"
+    },
+    "41": {
+      "sous_comptes": [
+        "41"
+      ],
+      "nature": "Mixte",
+      "refs": [
+        "BI",
+        "DI"
+      ],
+      "libelle": "PLUSIEURS GROUPES"
+    },
+    "42": {
+      "sous_comptes": [
+        "42"
+      ],
+      "nature": "Passif",
+      "refs": [
+        "DK"
+      ],
+      "libelle": "TOTAL PASSIF CIRCULANT (DP)"
+    },
+    "43": {
+      "sous_comptes": [
+        "43"
+      ],
+      "nature": "Passif",
+      "refs": [
+        "DK"
+      ],
+      "libelle": "TOTAL PASSIF CIRCULANT (DP)"
+    },
+    "44": {
+      "sous_comptes": [
+        "44"
+      ],
+      "nature": "Passif",
+      "refs": [
+        "DK"
+      ],
+      "libelle": "TOTAL PASSIF CIRCULANT (DP)"
+    },
+    "45": {
+      "sous_comptes": [
+        "45"
+      ],
+      "nature": "Actif",
+      "refs": [
+        "BJ"
+      ],
+      "libelle": "CREANCES ET EMPLOIS ASSIMILES (BG)"
+    },
+    "46": {
+      "sous_comptes": [
+        "46"
+      ],
+      "nature": "Passif",
+      "refs": [
+        "DM"
+      ],
+      "libelle": "TOTAL PASSIF CIRCULANT (DP)"
+    },
+    "47": {
+      "sous_comptes": [
+        "47"
+      ],
+      "nature": "Mixte",
+      "refs": [
+        "BJ",
+        "BU",
+        "DM",
+        "DV"
+      ],
+      "libelle": "PLUSIEURS GROUPES"
+    },
+    "48": {
+      "sous_comptes": [
+        "48"
+      ],
+      "nature": "Mixte",
+      "refs": [
+        "BA",
+        "DH"
+      ],
+      "libelle": "PLUSIEURS GROUPES"
+    },
+    "49": {
+      "sous_comptes": [
+        "49"
+      ],
+      "nature": "Mixte",
+      "refs": [
+        "BA",
+        "BH",
+        "BI",
+        "BJ",
+        "DN"
+      ],
+      "libelle": "PLUSIEURS GROUPES"
+    },
+    "50": {
+      "sous_comptes": [
+        "50"
+      ],
+      "nature": "Actif",
+      "refs": [
+        "BQ"
+      ],
+      "libelle": "TOTAL TRESORERIE-ACTIF (BT)"
+    },
+    "51": {
+      "sous_comptes": [
+        "51"
+      ],
+      "nature": "Actif",
+      "refs": [
+        "BR"
+      ],
+      "libelle": "TOTAL TRESORERIE-ACTIF (BT)"
+    },
+    "52": {
+      "sous_comptes": [
+        "52"
+      ],
+      "nature": "Actif",
+      "refs": [
+        "BS"
+      ],
+      "libelle": "TOTAL TRESORERIE-ACTIF (BT)"
+    },
+    "53": {
+      "sous_comptes": [
+        "53"
+      ],
+      "nature": "Actif",
+      "refs": [
+        "BS"
+      ],
+      "libelle": "TOTAL TRESORERIE-ACTIF (BT)"
+    },
+    "54": {
+      "sous_comptes": [
+        "54"
+      ],
+      "nature": "Actif",
+      "refs": [
+        "BS"
+      ],
+      "libelle": "TOTAL TRESORERIE-ACTIF (BT)"
+    },
+    "55": {
+      "sous_comptes": [
+        "55"
+      ],
+      "nature": "Actif",
+      "refs": [
+        "BS"
+      ],
+      "libelle": "TOTAL TRESORERIE-ACTIF (BT)"
+    },
+    "56": {
+      "sous_comptes": [
+        "56"
+      ],
+      "nature": "Passif",
+      "refs": [
+        "DQ",
+        "DR"
+      ],
+      "libelle": "TOTAL TRESORERIE-PASSIF (DT)"
+    },
+    "57": {
+      "sous_comptes": [
+        "57"
+      ],
+      "nature": "Actif",
+      "refs": [
+        "BS"
+      ],
+      "libelle": "TOTAL TRESORERIE-ACTIF (BT)"
+    },
+    "58": {
+      "sous_comptes": [
+        "58"
+      ],
+      "nature": "Actif",
+      "refs": [
+        "BS"
+      ],
+      "libelle": "TOTAL TRESORERIE-ACTIF (BT)"
+    },
+    "59": {
+      "sous_comptes": [
+        "59"
+      ],
+      "nature": "Mixte",
+      "refs": [
+        "BQ",
+        "BR",
+        "BS",
+        "DN"
+      ],
+      "libelle": "PLUSIEURS GROUPES"
+    },
+    "60": {
+      "sous_comptes": [
+        "60"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RA",
+        "RB",
+        "RC",
+        "RD",
+        "RE",
+        "RF"
+      ],
+      "libelle": "PLUSIEURS GROUPES"
+    },
+    "61": {
+      "sous_comptes": [
+        "61"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RG"
+      ],
+      "libelle": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "62": {
+      "sous_comptes": [
+        "62"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RH"
+      ],
+      "libelle": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "63": {
+      "sous_comptes": [
+        "63"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RH"
+      ],
+      "libelle": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "64": {
+      "sous_comptes": [
+        "64"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RI"
+      ],
+      "libelle": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "65": {
+      "sous_comptes": [
+        "65"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RJ"
+      ],
+      "libelle": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "66": {
+      "sous_comptes": [
+        "66"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RK"
+      ],
+      "libelle": "EXCEDENT BRUT D'EXPLOITATION (XD = XC - RK)"
+    },
+    "67": {
+      "sous_comptes": [
+        "67"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RM"
+      ],
+      "libelle": "RESULTAT FINANCIER (XF = TK + TL + TM - RM - RN)"
+    },
+    "68": {
+      "sous_comptes": [
+        "68"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RL"
+      ],
+      "libelle": "RESULTAT D'EXPLOITATION (XE = XD + TJ - RL)"
+    },
+    "69": {
+      "sous_comptes": [
+        "69"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RL",
+        "RN"
+      ],
+      "libelle": "PLUSIEURS GROUPES"
+    },
+    "70": {
+      "sous_comptes": [
+        "70"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "TA",
+        "TB",
+        "TC",
+        "TD"
+      ],
+      "libelle": "PLUSIEURS GROUPES"
+    },
+    "71": {
+      "sous_comptes": [
+        "71"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "TG"
+      ],
+      "libelle": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "72": {
+      "sous_comptes": [
+        "72"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "TF"
+      ],
+      "libelle": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "73": {
+      "sous_comptes": [
+        "73"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "TE"
+      ],
+      "libelle": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "75": {
+      "sous_comptes": [
+        "75"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "TH"
+      ],
+      "libelle": "VALEUR AJOUTEE (XC = XA + TB à TI - RC à RJ)"
+    },
+    "77": {
+      "sous_comptes": [
+        "77"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "TK"
+      ],
+      "libelle": "RESULTAT FINANCIER (XF = TK + TL + TM - RM - RN)"
+    },
+    "78": {
+      "sous_comptes": [
+        "78"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "TI",
+        "TM"
+      ],
+      "libelle": "PLUSIEURS GROUPES"
+    },
+    "79": {
+      "sous_comptes": [
+        "79"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "TJ",
+        "TL"
+      ],
+      "libelle": "PLUSIEURS GROUPES"
+    },
+    "81": {
+      "sous_comptes": [
+        "81"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RO"
+      ],
+      "libelle": "RESULTAT HORS ACTIVITES ORDINAIRES (XH = TN + TO - RO - RP)"
+    },
+    "82": {
+      "sous_comptes": [
+        "82"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "TN"
+      ],
+      "libelle": "RESULTAT HORS ACTIVITES ORDINAIRES (XH = TN + TO - RO - RP)"
+    },
+    "83": {
+      "sous_comptes": [
+        "83"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RP"
+      ],
+      "libelle": "RESULTAT HORS ACTIVITES ORDINAIRES (XH = TN + TO - RO - RP)"
+    },
+    "84": {
+      "sous_comptes": [
+        "84"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "TO"
+      ],
+      "libelle": "RESULTAT HORS ACTIVITES ORDINAIRES (XH = TN + TO - RO - RP)"
+    },
+    "85": {
+      "sous_comptes": [
+        "85"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RP"
+      ],
+      "libelle": "RESULTAT HORS ACTIVITES ORDINAIRES (XH = TN + TO - RO - RP)"
+    },
+    "86": {
+      "sous_comptes": [
+        "86"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "TO"
+      ],
+      "libelle": "RESULTAT HORS ACTIVITES ORDINAIRES (XH = TN + TO - RO - RP)"
+    },
+    "87": {
+      "sous_comptes": [
+        "87"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RQ"
+      ],
+      "libelle": "RESULTAT NET (XI = XG + XH - RQ - RS)"
+    },
+    "88": {
+      "sous_comptes": [
+        "88"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "TO"
+      ],
+      "libelle": "RESULTAT HORS ACTIVITES ORDINAIRES (XH = TN + TO - RO - RP)"
+    },
+    "89": {
+      "sous_comptes": [
+        "89"
+      ],
+      "nature": "Compte de résultat",
+      "refs": [
+        "RS"
+      ],
+      "libelle": "RESULTAT NET (XI = XG + XH - RQ - RS)"
+    }
+  },
+  "groupings": {
+    "10": [
+      "101",
+      "102",
+      "103",
+      "104",
+      "105",
+      "106",
+      "109"
+    ],
+    "11": [
+      "111",
+      "112",
+      "113",
+      "118"
+    ],
+    "12": [
+      "12"
+    ],
+    "13": [
+      "13"
+    ],
+    "14": [
+      "14"
+    ],
+    "15": [
+      "15"
+    ],
+    "16": [
+      "16"
+    ],
+    "17": [
+      "17"
+    ],
+    "18": [
+      "18"
+    ],
+    "19": [
+      "19"
+    ],
+    "21": [
+      "211",
+      "212",
+      "213",
+      "214",
+      "215",
+      "216",
+      "217",
+      "218",
+      "219"
+    ],
+    "22": [
+      "22"
+    ],
+    "23": [
+      "231",
+      "232",
+      "233",
+      "234",
+      "235",
+      "237",
+      "238",
+      "239"
+    ],
+    "24": [
+      "24",
+      "245"
+    ],
+    "25": [
+      "25"
+    ],
+    "26": [
+      "26"
+    ],
+    "27": [
+      "27"
+    ],
+    "28": [
+      "281",
+      "2811",
+      "2812",
+      "2813",
+      "2814",
+      "2815",
+      "2816",
+      "2817",
+      "2818",
+      "2819",
+      "282",
+      "283",
+      "2831",
+      "2832",
+      "2833",
+      "2834",
+      "2835",
+      "2837",
+      "2838",
+      "2839",
+      "284",
+      "2845"
+    ],
+    "29": [
+      "291",
+      "2911",
+      "2912",
+      "2913",
+      "2914",
+      "2915",
+      "2916",
+      "2917",
+      "2918",
+      "2919",
+      "292",
+      "293",
+      "2931",
+      "2932",
+      "2933",
+      "2934",
+      "2935",
+      "2937",
+      "2938",
+      "2939",
+      "294",
+      "2945",
+      "295",
+      "296",
+      "297"
+    ],
+    "31": [
+      "31"
+    ],
+    "32": [
+      "32"
+    ],
+    "33": [
+      "33"
+    ],
+    "34": [
+      "34"
+    ],
+    "35": [
+      "35"
+    ],
+    "36": [
+      "36"
+    ],
+    "37": [
+      "37"
+    ],
+    "38": [
+      "38"
+    ],
+    "39": [
+      "39"
+    ],
+    "40": [
+      "40",
+      "409"
+    ],
+    "41": [
+      "41",
+      "419"
+    ],
+    "42": [
+      "42"
+    ],
+    "43": [
+      "43"
+    ],
+    "44": [
+      "44"
+    ],
+    "45": [
+      "45"
+    ],
+    "46": [
+      "46"
+    ],
+    "47": [
+      "47",
+      "476",
+      "477",
+      "478",
+      "479"
+    ],
+    "48": [
+      "48",
+      "481",
+      "482",
+      "483",
+      "484",
+      "485",
+      "486",
+      "488"
+    ],
+    "49": [
+      "49",
+      "490",
+      "491",
+      "498",
+      "499"
+    ],
+    "50": [
+      "50"
+    ],
+    "51": [
+      "51"
+    ],
+    "52": [
+      "52"
+    ],
+    "53": [
+      "53"
+    ],
+    "54": [
+      "54"
+    ],
+    "55": [
+      "55"
+    ],
+    "56": [
+      "56",
+      "564",
+      "565"
+    ],
+    "57": [
+      "57"
+    ],
+    "58": [
+      "58"
+    ],
+    "59": [
+      "59",
+      "590",
+      "591",
+      "599"
+    ],
+    "60": [
+      "601",
+      "602",
+      "6031",
+      "6032",
+      "6033",
+      "604",
+      "605",
+      "608"
+    ],
+    "61": [
+      "61"
+    ],
+    "62": [
+      "62"
+    ],
+    "63": [
+      "63"
+    ],
+    "64": [
+      "64"
+    ],
+    "65": [
+      "65"
+    ],
+    "66": [
+      "66"
+    ],
+    "67": [
+      "67"
+    ],
+    "68": [
+      "68"
+    ],
+    "69": [
+      "691",
+      "697"
+    ],
+    "70": [
+      "701",
+      "702",
+      "703",
+      "704",
+      "705",
+      "706",
+      "707"
+    ],
+    "71": [
+      "71"
+    ],
+    "72": [
+      "72"
+    ],
+    "73": [
+      "73"
+    ],
+    "75": [
+      "75"
+    ],
+    "77": [
+      "77"
+    ],
+    "78": [
+      "781",
+      "787"
+    ],
+    "79": [
+      "791",
+      "797",
+      "798",
+      "799"
+    ],
+    "81": [
+      "81"
+    ],
+    "82": [
+      "82"
+    ],
+    "83": [
+      "83"
+    ],
+    "84": [
+      "84"
+    ],
+    "85": [
+      "85"
+    ],
+    "86": [
+      "86"
+    ],
+    "87": [
+      "87"
+    ],
+    "88": [
+      "88"
+    ],
+    "89": [
+      "89"
+    ]
+  },
+  "champs_optionnels": {
+    "colonne": "\"amortissement\" : compte d'amortissement ou de dépréciation, déduit du poste (colonne Amort./Dépréc. de l'actif).",
+    "ref_sens_contraire": "Poste utilisé quand le solde du compte est dans le sens inverse de sa nature (ex. client créditeur → DI, banque créditrice → DR)."
+  }
+}
