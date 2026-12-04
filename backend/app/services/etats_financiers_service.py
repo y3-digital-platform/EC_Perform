@@ -26,7 +26,37 @@ def _choisir_n_moins1(candidates, document_id_n, annee_n):
     return None
 
 
-def get_etats_financiers(mission_id: str, document_id_n: str | None, document_id_n_moins1: str | None):
+def appliquer_ajustements(comptes, ajustements):
+    """Comptes de la balance après ajustements : chaque ligne {compte, libelle, sens, montant}
+    s'ajoute aux mouvements et au solde de clôture du compte (créé s'il est absent de la balance).
+    Les comptes d'origine ne sont pas modifiés."""
+    par_numero = {}
+    resultat = []
+    for compte in comptes:
+        copie = dict(compte)
+        par_numero[copie["numero"]] = copie
+        resultat.append(copie)
+    for ligne in ajustements:
+        numero = str(ligne["compte"]).strip()
+        compte = par_numero.get(numero)
+        if compte is None:
+            compte = {"numero": numero, "libelle": ligne.get("libelle", ""), "debitOuverture": 0.0,
+                      "creditOuverture": 0.0, "debitMouvement": 0.0, "creditMouvement": 0.0,
+                      "debitCloture": 0.0, "creditCloture": 0.0}
+            par_numero[numero] = compte
+            resultat.append(compte)
+        montant = float(ligne["montant"])
+        debit = ligne["sens"] == "Débit"
+        compte["debitMouvement" if debit else "creditMouvement"] += montant
+        solde = compte["debitCloture"] - compte["creditCloture"] + (montant if debit else -montant)
+        compte["debitCloture"], compte["creditCloture"] = max(solde, 0.0), max(-solde, 0.0)
+    return resultat
+
+
+def get_etats_financiers(mission_id: str, document_id_n: str | None, document_id_n_moins1: str | None,
+                         ajustements=None):
+    """`ajustements` (note de synthèse) : lignes appliquées aux comptes de la balance N avant le
+    calcul. Sans ce paramètre, le résultat est celui de l'écran « États financiers »."""
     _, mission = get_mission_or_404(mission_id)
     candidates = balance_candidates(mission)
 
@@ -36,6 +66,8 @@ def get_etats_financiers(mission_id: str, document_id_n: str | None, document_id
         document_id_n = candidates[0]["documentId"]
 
     comptes_n, document_n = parse_balance_document(mission_id, mission, document_id_n, "N")
+    if ajustements:
+        comptes_n = appliquer_ajustements(comptes_n, ajustements)
     annee_n = _annee(document_n)
 
     if document_id_n_moins1 is None:

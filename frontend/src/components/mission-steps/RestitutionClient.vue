@@ -5,7 +5,8 @@ import { api } from '../../composables/useRapport'
 
 // Phase 6 – Restitution client : réunion de présentation des travaux au client (date, lieu,
 // participants) et, pour chaque constat de la Phase 4, le commentaire du client et la réponse du
-// management. Le rapport final reprend ces éléments tels que saisis.
+// management. Jamais verrouillée ; un avertissement s'affiche tant que la note de synthèse interne
+// n'est pas approuvée.
 const props = defineProps({
   mission: { type: Object, required: true },
 })
@@ -79,7 +80,7 @@ async function enregistrer() {
         body: { ...form.value, version: restitution.value.version },
       }),
     )
-    message.value = 'Restitution enregistrée. Régénérez le rapport final pour y intégrer les commentaires.'
+    message.value = 'Restitution enregistrée.'
   } catch (e) {
     erreur.value = e.message
   } finally {
@@ -102,7 +103,7 @@ onMounted(charger)
         <div>
           <h3 class="text-sm font-bold text-[#0d3b56]">Restitution client</h3>
           <p class="text-xs text-gray-400">
-            Réunion de restitution et commentaires du client sur chaque constat, repris dans le rapport final.
+            Réunion de restitution et commentaires du client sur chaque constat.
           </p>
         </div>
         <div class="flex items-center gap-3">
@@ -118,6 +119,10 @@ onMounted(charger)
         </div>
       </div>
 
+      <p v-if="restitution && !restitution.noteApprouvee" class="mt-3 rounded-lg bg-[#fbeee0] px-3 py-2 text-xs text-[#a86a1c]">
+        La note de synthèse interne n'est pas encore approuvée par l'associé : vérifiez avec lui les points à présenter
+        avant la réunion de restitution.
+      </p>
       <p v-if="chargement && !form" class="mt-3 text-sm text-gray-400">Chargement...</p>
       <p v-if="erreur" class="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600">{{ erreur }}</p>
       <p v-if="message" class="mt-3 rounded-lg bg-[#eef6e6] px-3 py-2 text-xs text-[#5a8a2c]">{{ message }}</p>
@@ -182,7 +187,7 @@ onMounted(charger)
 
     <div v-if="form" class="rounded-xl bg-white p-5 shadow-sm">
       <h3 class="text-sm font-bold text-[#0d3b56]">Commentaires sur les constats</h3>
-      <p class="text-xs text-gray-400">Un champ vide n'apparaît pas dans le rapport.</p>
+      <p class="text-xs text-gray-400">Commentaire du client et réponse du management, par constat de la Phase 4.</p>
       <p v-if="!restitution.constats.length" class="mt-3 text-sm text-gray-400">Aucun constat saisi en Phase 4.</p>
       <fieldset :disabled="!restitution.modifiable" class="mt-3 space-y-3">
         <div v-for="c in restitution.constats" :key="c.id" class="rounded-lg border border-gray-100 p-4">

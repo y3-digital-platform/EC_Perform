@@ -1,6 +1,6 @@
-# Polices du rapport final pour ONLYOFFICE
+# Polices de la note de synthèse pour ONLYOFFICE
 
-Le modèle `backend/templates/rapport_template.pptx` utilise **Work Sans** (texte) et
+Le modèle `backend/templates/note_synthese.pptx` utilise **Work Sans** (texte) et
 **Rajdhani** (titres), deux polices sous licence SIL Open Font License.
 
 Le Document Server ne connaît que les polices installées dans son conteneur : sans elles, il

@@ -40,13 +40,9 @@ def can_review(employee, niveau: str) -> bool:
     return review_rank(employee) >= REVIEW_LEVEL_RANKS[niveau]
 
 
-# Rapport final (Phase 6). L'émission fige le rapport : réservée à l'Associé (rang 3), selon la
-# recommandation retenue le 09/11/2026 (rôle à confirmer par le cabinet : modifier ce rang suffit).
-RANG_EMISSION_RAPPORT = 3
-
-
-def peut_emettre_rapport(employee) -> bool:
-    return review_rank(employee) >= RANG_EMISSION_RAPPORT
+# Associé (rang 3) : ouvre toutes les missions (il approuve les notes de synthèse, Phase 6).
+# L'approbation d'une note est réservée à l'associé désigné dans la note (rapport_service).
+RANG_ASSOCIE = 3
 
 
 def intervenants(mission, role: str) -> list[str]:
@@ -73,10 +69,10 @@ def est_affecte(employee, mission) -> bool:
 
 def peut_ouvrir_mission(employee, mission) -> bool:
     """Accès à l'espace de travail d'une mission : collaborateur affecté (équipe, cycle, senior /
-    manager), créateur de la mission, ou Associé (signe les rapports de toutes les missions).
-    Les autres voient la mission dans les listes sans pouvoir l'ouvrir."""
+    manager), créateur de la mission, ou Associé (approuve les notes de synthèse de toutes les
+    missions). Les autres voient la mission dans les listes sans pouvoir l'ouvrir."""
     if est_affecte(employee, mission):
         return True
     if (mission.get("createdBy") or {}).get("id") == str(employee["_id"]):
         return True
-    return review_rank(employee) >= RANG_EMISSION_RAPPORT
+    return review_rank(employee) >= RANG_ASSOCIE

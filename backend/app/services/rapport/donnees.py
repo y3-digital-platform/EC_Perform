@@ -1,26 +1,40 @@
-"""Collecte, en LECTURE SEULE, des données des phases 1 à 5 (et de la Phase 6 : saisie du rapport,
-restitution client) nécessaires au rapport final.
+"""Collecte, en LECTURE SEULE, des données de la note de synthèse.
 
-C'est la seule couche du générateur qui accède à Mongo. Elle n'écrit jamais : en particulier, elle
-lit `cycle_revisions` / `working_papers` directement au lieu d'appeler les fonctions des phases 4/5
-qui créent le document au premier accès. Le résultat est un dict « RapportData » consommé par
-l'assembleur, qui reste ainsi testable sans base.
+Seule couche du générateur qui lit Mongo. Les chiffres viennent exclusivement de
+etats_financiers_service.get_etats_financiers (même calcul que l'écran « États financiers »), avec,
+pour la balance N, les lignes des écritures rattachées aux points « Ajustement passé ». Le résultat
+est un dict consommé par note.py, testable sans base.
 """
+
+import re
 
 from bson import ObjectId
 from bson.errors import InvalidId
 from fastapi import HTTPException
 
+from app.core.permissions import intervenants
 from app.db.session import db
-from app.services.balance_engine import compute_intangibilite
-from app.services.balance_service import _detect_annee, balance_candidates, parse_balance_document
 from app.services.client_service import serialize_client
-from app.services.cycle_service import CYCLES, resoudre_cycle
+from app.services.cycle_service import CYCLES
+from app.services.etats_financiers_service import get_etats_financiers
 from app.services.fiche_signaletique_service import _serialize as serialize_fiche
-from app.services.rapport.formules import valeurs_feuille
+from app.services.rapport import chiffres
 from app.services.revision_referentiel import STATUT_CLOTURE
 
-FAMILLES_CI_PAR_DEFAUT = {"Gouvernance", "Système d'information"}
+SEVERITES_RETENUES = {"Moyen", "Élevé"}
+LIBELLES_CYCLES = {c["code"]: c["libelle"] for c in CYCLES}
+ORDRE_CYCLES = {c["code"]: i for i, c in enumerate(CYCLES)}
+
+
+def nom_employe(e):
+    return f"{e.get('prenoms', '')} {e.get('nom', '')}".strip()
+
+
+def employe(employee_id):
+    try:
+        return db.employees.find_one({"_id": ObjectId(employee_id)}) if employee_id else None
+    except (InvalidId, TypeError):
+        return None
 
 
 def _client(mission):
@@ -31,173 +45,206 @@ def _client(mission):
     return serialize_client(doc) if doc else {}
 
 
-def _balances(mission_id, mission, avertissements):
-    """Comptes N et N-1 (parsés depuis les balances déposées en Phase 1), ou (None, None, {})."""
-    candidates = balance_candidates(mission)
-    if len(candidates) < 2:
-        avertissements.append(
-            "Balances N et N-1 introuvables : les extraits de balance et l'intangibilité ne sont pas générés."
-        )
-        return None, None, {}
-    try:
-        comptes_n, doc_n = parse_balance_document(mission_id, mission, candidates[0]["documentId"], "N")
-        comptes_n1, doc_n1 = parse_balance_document(mission_id, mission, candidates[1]["documentId"], "N-1")
-    except HTTPException as exc:
-        avertissements.append(f"{exc.detail} : les extraits de balance ne sont pas générés.")
-        return None, None, {}
-    periodes = {
-        "n": str(_detect_annee(doc_n.get("description", ""), doc_n.get("fileName", "")) or "N"),
-        "nMoins1": str(_detect_annee(doc_n1.get("description", ""), doc_n1.get("fileName", "")) or "N-1"),
-    }
-    return comptes_n, comptes_n1, periodes
+def _date_cloture(client, annee):
+    """« 31/12/2025 » : jour et mois de fin de l'exercice du client (« 01/01 - 31/12 »), année N."""
+    if not annee or not str(annee).isdigit():
+        return None
+    fins = re.findall(r"(\d{1,2})/(\d{1,2})", client.get("exerciceComptable") or "")
+    jour, mois = fins[-1] if fins else ("31", "12")
+    return f"{int(jour):02d}/{int(mois):02d}/{annee}"
 
 
-def _solde(compte, prefixe):
-    return compte[f"debit{prefixe}"] - compte[f"credit{prefixe}"]
+def _document(mission, document_id):
+    for categorie in (mission.get("documents") or {}).get("categories") or []:
+        for doc in categorie.get("documents") or []:
+            if doc.get("id") == document_id:
+                return doc
+    return {}
 
 
-def _comptes_par_cycle(comptes_n, comptes_n1):
-    """Pour chaque cycle : lignes {numero, libelle, soldeN, soldeNMoins1, ouverture, mvtDebit,
-    mvtCredit} (union N / N-1, triées par numéro)."""
-    par_cycle = {c["code"]: {} for c in CYCLES}
-    for compte in comptes_n1 or []:
-        cycle = resoudre_cycle(compte["numero"])
-        if cycle:
-            par_cycle[cycle["code"]][compte["numero"]] = {
-                "numero": compte["numero"],
-                "libelle": compte["libelle"],
-                "soldeN": 0.0,
-                "soldeNMoins1": _solde(compte, "Cloture"),
-                "ouverture": 0.0,
-                "mvtDebit": 0.0,
-                "mvtCredit": 0.0,
-                "presentN": False,
-            }
-    for compte in comptes_n or []:
-        cycle = resoudre_cycle(compte["numero"])
-        if not cycle:
-            continue
-        ligne = par_cycle[cycle["code"]].setdefault(
-            compte["numero"], {"numero": compte["numero"], "soldeNMoins1": 0.0}
-        )
-        ligne.update(
-            {
-                "libelle": compte["libelle"],
-                "soldeN": _solde(compte, "Cloture"),
-                "ouverture": _solde(compte, "Ouverture"),
-                "mvtDebit": compte["debitMouvement"],
-                "mvtCredit": compte["creditMouvement"],
-                "presentN": True,
-            }
-        )
-    return {code: [lignes[n] for n in sorted(lignes)] for code, lignes in par_cycle.items()}
-
-
-def _papiers(mission_id):
-    """Feuilles des papiers de travail : {paperId: {cycleCode, etape, titre, feuilles: {nom: (colonnes,
-    lignes de valeurs, nb cellules non évaluables)}}}. Mode lien : valeurs relues du classeur déposé ;
-    mode intégré : formules évaluées."""
+def ajustements_phase4(mission_id):
+    """{id: ajustement + cycleCode} de toutes les conclusions de la Phase 4."""
     out = {}
-    for papier in db.working_papers.find({"missionId": mission_id}):
-        if papier.get("mode") == "lien":
-            feuilles = {
-                f["nom"]: (f.get("colonnes") or [], f.get("data") or [], 0)
-                for f in (papier.get("lien") or {}).get("feuilles") or []
-            }
-        else:
-            feuilles = {}
-            for f in papier.get("feuilles") or []:
-                lignes, erreurs = valeurs_feuille(f.get("data") or [])
-                feuilles[f["nom"]] = (f.get("colonnes") or [], lignes, erreurs)
-        out[str(papier["_id"])] = {
-            "cycleCode": papier.get("cycleCode"),
-            "etape": papier.get("etape"),
-            "titre": papier.get("titre", ""),
-            "mode": papier.get("mode"),
-            "feuilles": feuilles,
-        }
+    for rev in db.cycle_revisions.find({"missionId": mission_id}, {"code": 1, "conclusion.ajustements": 1}):
+        for a in (rev.get("conclusion") or {}).get("ajustements") or []:
+            out[a.get("id")] = {**a, "cycleCode": rev["code"]}
     return out
 
 
+def constats_phase4(mission_id):
+    out = []
+    for rev in db.cycle_revisions.find({"missionId": mission_id}, {"code": 1, "constats": 1}):
+        for c in rev.get("constats") or []:
+            out.append({**c, "cycleCode": rev["code"]})
+    out.sort(key=lambda c: ORDRE_CYCLES.get(c["cycleCode"], 99))
+    return out
+
+
+def points(saisie, constats, lignes_ecriture):
+    """Points de la slide 10 retenus, dans l'ordre des cycles (points hors Phase 4 en fin de cycle,
+    ceux sans cycle à la fin). Incidence : calculée depuis l'écriture rattachée, sinon saisie."""
+    complements = saisie.get("constats") or {}
+    out = []
+
+    def incidence(item):
+        if item.get("ecritureId") and item["ecritureId"] in lignes_ecriture:
+            return chiffres.incidence_resultat(lignes_ecriture[item["ecritureId"]]), "ecriture"
+        if item.get("incidence") is not None:
+            return float(item["incidence"]), "saisie"
+        return None, None
+
+    for c in constats:
+        comp = complements.get(c.get("id")) or {}
+        retenu = comp.get("retenu")
+        if retenu is None:
+            retenu = c.get("severite") in SEVERITES_RETENUES
+        if not retenu:
+            continue
+        montant, source = incidence(comp)
+        out.append({
+            "origine": "phase4", "id": c.get("id"), "cycleCode": c["cycleCode"],
+            "constat": (comp.get("titre") or "").strip() or c.get("constat", ""),
+            "type": comp.get("type") or "", "traitement": (comp.get("traitement") or "").strip(),
+            "ecritureId": comp.get("ecritureId"), "incidence": montant, "incidenceSource": source,
+        })
+    for p in saisie.get("pointsAjoutes") or []:
+        montant, source = incidence(p)
+        out.append({
+            "origine": "note", "id": p.get("id"), "cycleCode": p.get("cycleCode"),
+            "constat": (p.get("constat") or "").strip(), "type": p.get("type") or "",
+            "traitement": (p.get("traitement") or "").strip(), "ecritureId": p.get("ecritureId"),
+            "incidence": montant, "incidenceSource": source,
+        })
+    out.sort(key=lambda p: (ORDRE_CYCLES.get(p["cycleCode"], 99), p["origine"] == "note"))
+    return out
+
+
+DOMAINES_PERIMETRE = {"social": "le social", "fiscal": "le fiscal"}
+STATUTS_DANS_MISSION = {"Fait", "En cours", "À faire"}
+
+
+def coherence_perimetre(saisie):
+    """Avertissements (non bloquants) quand le libellé de la mission (couverture) et la slide 4 se
+    contredisent : libellé qui mentionne le social ou le fiscal alors que la ligne correspondante
+    est « Hors mission », ou ligne dans la mission que le libellé ne mentionne pas. Une ligne sans
+    statut n'est pas comparée."""
+    libelle = (saisie.get("libelleMission") or "").lower()
+    out = []
+    for domaine, nom in DOMAINES_PERIMETRE.items():
+        # social, sociale(s), sociaux ; fiscal, fiscale(s), fiscaux
+        mentionne = re.search(rf"\b{domaine[:-1]}(l|ux)", libelle) is not None
+        statuts = {(l.get("statut") or "") for l in saisie.get("livrables") or []
+                   if (l.get("domaine") or "").strip().lower().startswith(domaine)}
+        if mentionne and "Hors mission" in statuts and not statuts & STATUTS_DANS_MISSION:
+            out.append(f"Le libellé de la mission (couverture) mentionne {nom}, mais la ligne « {domaine.capitalize()} » "
+                       "de la slide 4 est « Hors mission ».")
+        elif not mentionne and statuts & STATUTS_DANS_MISSION:
+            out.append(f"La slide 4 inclut {nom} dans la mission, mais le libellé de la mission (couverture) ne le "
+                       "mentionne pas.")
+    return out
+
+
+def _chiffres(mission_id, saisie, lignes_passees, avertissements):
+    balances = saisie.get("balances") or {}
+    doc_n, doc_n1 = balances.get("documentIdN"), balances.get("documentIdNMoins1")
+    try:
+        resultat = get_etats_financiers(mission_id, doc_n, doc_n1, ajustements=lignes_passees or None)
+        base = get_etats_financiers(mission_id, doc_n, doc_n1) if lignes_passees else resultat
+    except HTTPException as exc:
+        avertissements.append(f"États financiers indisponibles : {exc.detail}")
+        return None
+    etats_n, etats_n1 = resultat["etats"], resultat["etatsNMoins1"]
+    if etats_n1 is None:
+        avertissements.append("Aucune balance N-1 retenue : colonnes N-1, variations et cascade non renseignées.")
+    ctrl_n, msg_n = chiffres.controles(etats_n, "N")
+    ctrl_n1, msg_n1 = chiffres.controles(etats_n1, "N-1")
+    return {
+        "documentIdN": resultat["documentIdN"],
+        "documentIdNMoins1": resultat["documentIdNMoins1"],
+        "annee": resultat["annee"],
+        "anneeNMoins1": resultat["anneeNMoins1"],
+        "agregats": chiffres.agregats(etats_n, etats_n1),
+        "valeursN": chiffres.valeurs(etats_n),
+        "valeursBase": chiffres.valeurs(base["etats"]),
+        "ajustementsPasses": {"nbLignes": len(lignes_passees),
+                              "incidence": chiffres.incidence_resultat(lignes_passees)},
+        "cascade": chiffres.cascade(etats_n, etats_n1, saisie.get("causes")),
+        "causesParDefaut": chiffres.causes_par_defaut(etats_n, etats_n1),
+        "controles": ctrl_n + ctrl_n1,
+        "messagesMoteur": msg_n + msg_n1,
+    }
+
+
+def _equipe(mission, saisie):
+    managers = intervenants(mission, "manager")
+    associe = employe(saisie.get("associeId"))
+    exclus = {n.lower() for n in managers}
+    if associe:
+        exclus.add(nom_employe(associe).lower())
+    ids = list(dict.fromkeys(
+        list(mission.get("equipe") or [])
+        + [a.get("assigneA") for a in (mission.get("cycleAssignments") or {}).values() if (a or {}).get("assigneA")]
+    ))
+    collaborateurs = []
+    for employee_id in ids:
+        e = employe(employee_id)
+        if e and nom_employe(e).lower() not in exclus:
+            collaborateurs.append(f"{nom_employe(e)}, {e.get('grade', '')}".strip(", "))
+    return {"associe": nom_employe(associe) if associe else None, "chefs": managers, "collaborateurs": collaborateurs}
+
+
+def _revue_manager(mission_id):
+    dates = [((r.get("validations") or {}).get("manager") or {}).get("le")
+             for r in db.cycle_revisions.find({"missionId": mission_id}, {"validations": 1})]
+    dates = [d for d in dates if d]
+    return max(dates) if dates else None
+
+
 def collecter(mission_id, mission, rapport):
-    """Assemble toutes les données du rapport. `rapport` est le document de la collection
-    `rapports` (saisie de la Phase 6)."""
     avertissements = []
+    saisie = (rapport or {}).get("saisie") or {}
     client = _client(mission)
     fiche = serialize_fiche(mission)["valeurs"]
-    nom_client = (fiche.get("denomination") or "").strip() or client.get("raisonSociale") or "le client"
+    nom_client = (fiche.get("denomination") or "").strip() or client.get("raisonSociale") or ""
 
-    comptes_n, comptes_n1, periodes = _balances(mission_id, mission, avertissements)
-    intangibilite = None
-    if comptes_n is not None:
-        intangibilite = compute_intangibilite(comptes_n, comptes_n1)
-        intangibilite.update({"periodeN": periodes["n"], "periodeNMoins1": periodes["nMoins1"]})
-    comptes_cycles = _comptes_par_cycle(comptes_n, comptes_n1) if comptes_n is not None else {}
+    ajustements = ajustements_phase4(mission_id)
+    lignes_ecriture = {
+        e["id"]: [ajustements[a] for a in e.get("ajustementIds") or [] if a in ajustements]
+        for e in saisie.get("ecritures") or [] if e.get("id")
+    }
+    liste_points = points(saisie, constats_phase4(mission_id), lignes_ecriture)
+    lignes_passees = [l for p in liste_points if p["type"] == "ajustement_passe" and p["ecritureId"]
+                      for l in lignes_ecriture.get(p["ecritureId"], [])]
+    for p in liste_points:
+        if p["type"] == "ajustement_passe" and not p["ecritureId"]:
+            avertissements.append(
+                f"Point « {p['constat'][:60]} » : ajustement passé sans écriture rattachée, son incidence n'est pas "
+                "reportée dans les chiffres de la note."
+            )
 
-    saisie = (rapport or {}).get("saisie") or {}
-    saisie_constats = saisie.get("constats") or {}
-    restitution = db.restitutions.find_one({"missionId": mission_id}) or {}
-    commentaires = restitution.get("commentaires") or {}
+    avertissements.extend(coherence_perimetre(saisie))
+    donnees_chiffres = _chiffres(mission_id, saisie, lignes_passees, avertissements)
+    annee = (donnees_chiffres or {}).get("annee") or mission.get("exercice", "")
+    document_n = _document(mission, (donnees_chiffres or {}).get("documentIdN"))
 
-    revisions = {r["code"]: r for r in db.cycle_revisions.find({"missionId": mission_id})}
-    cycles, ajustements_par_id, constats = [], {}, []
-    for cycle in CYCLES:
-        code = cycle["code"]
-        rev = revisions.get(code) or {}
-        conclusion = rev.get("conclusion") or {}
-        justification = rev.get("justification") or {}
-        ajustements = [{**a, "cycleCode": code} for a in conclusion.get("ajustements") or []]
-        for a in ajustements:
-            ajustements_par_id[a["id"]] = a
-        constats_cycle = []
-        for c in rev.get("constats") or []:
-            s = saisie_constats.get(c.get("id")) or {}
-            r = commentaires.get(c.get("id")) or {}
-            retenir = s.get("retenirCI")
-            constat = {
-                **c,
-                "cycleCode": code,
-                "cycleLibelle": cycle["libelle"],
-                "titre": (s.get("titre") or "").strip(),
-                "risques": [x.strip() for x in s.get("risques") or [] if x and x.strip()],
-                "retenirCI": c.get("famille") in FAMILLES_CI_PAR_DEFAUT if retenir is None else bool(retenir),
-                "commentaireClient": (r.get("commentaireClient") or "").strip(),
-                "reponseManagement": (r.get("reponseManagement") or "").strip(),
-            }
-            constats_cycle.append(constat)
-            constats.append(constat)
-        cycles.append(
-            {
-                "code": code,
-                "libelle": cycle["libelle"],
-                "statut": rev.get("statut") or "non_commence",
-                "cloture": rev.get("statut") == STATUT_CLOTURE,
-                "comptes": comptes_cycles.get(code, []),
-                "commentairesComptes": (rev.get("lead") or {}).get("commentaires") or {},
-                "synthese": (conclusion.get("synthese") or "").strip(),
-                "commentaireJustification": ((justification.get("commentaire") or {}).get("texte") or "").strip(),
-                "constats": constats_cycle,
-                "ajustements": ajustements,
-                "points": (saisie.get("points") or {}).get(code) or [],
-            }
-        )
-
+    revisions = {r["code"]: r.get("statut") for r in db.cycle_revisions.find({"missionId": mission_id}, {"code": 1, "statut": 1})}
+    restitution = db.restitutions.find_one({"missionId": mission_id}, {"reunion.date": 1}) or {}
     return {
         "missionId": mission_id,
-        "exercice": mission.get("exercice", ""),
-        "client": client,
-        "nomClient": nom_client,
-        "fiche": fiche,
+        "client": nom_client,
+        "dateCloture": _date_cloture(client, annee),
+        "annee": annee,
         "saisie": saisie,
-        "medias": (rapport or {}).get("medias") or {},
-        "restitution": restitution,
-        "intangibilite": intangibilite,
-        "periodes": periodes,
-        "cycles": cycles,
-        "constats": constats,
-        "ajustementsParId": ajustements_par_id,
-        "ecritures": saisie.get("ecritures") or [],
-        "papiers": _papiers(mission_id),
-        "cyclesNonClotures": [c["code"] for c in cycles if not c["cloture"]],
+        "chiffres": donnees_chiffres,
+        "points": liste_points,
+        "equipe": _equipe(mission, saisie),
+        "dates": {
+            "receptionBalance": document_n.get("dateReception") if document_n.get("dateReception") not in ("", "-") else None,
+            "documentN": document_n.get("description") or document_n.get("fileName") or "",
+            "revueManager": _revue_manager(mission_id),
+            "reunionRestitution": ((restitution.get("reunion") or {}).get("date")) or None,
+        },
+        "cyclesNonClotures": [c["code"] for c in CYCLES if revisions.get(c["code"]) != STATUT_CLOTURE],
+        "circuit": (rapport or {}).get("circuit") or {},
         "avertissements": avertissements,
     }

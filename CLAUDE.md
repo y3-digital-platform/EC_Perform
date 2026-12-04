@@ -105,18 +105,29 @@ Phase 4 (révision par cycle) / Phase 5 (revue multi-niveaux), one document per 
 - Review rights come from the employee grade (`core/permissions.py`: `can_review`); a level may act on
   lower levels. Every write is re-checked server side (lock, rights, sequential levels).
 
-Phase 6 (restitution client, rapport final PPTX) - see `docs/phase6/mapping_rapport.md`:
-- Collections: `rapports` (one per mission: `statut` genere | en_finition | emis, `versions[]` with origine
-  generation | edition_onlyoffice | emission and a GridFS `fileId` in bucket `rapport_fichiers`, `saisie` = report data
-  absent from Phases 1-5, `session` = current ONLYOFFICE co-editing session) and `restitutions` (meeting + per-constat
-  client comments). Both read-only towards Phases 1-5.
-- `services/rapport/`: `donnees.py` (only Mongo reader), `builders.py` (one function per slide type, removes unused
-  placeholders), `pagination.py`, `formules.py` (evaluates integrated working-paper formulas), `assembleur.py`.
-  The template `backend/templates/rapport_template.pptx` is rebuilt by `python -m scripts.construire_modele`; builders
-  rely on its layout NAMES and placeholder idx.
+Phase 6 (internal 13-slide "note de synthèse de fin de mission" + restitution client) - see
+`docs/phase6/mapping_note_synthese.md` (it replaces the 90-slide report of `mapping_rapport.md`, kept for history):
+- Collections: `rapports` (one per mission, `format` note_synthese: `statut` brouillon | preparee | revue | approuvee,
+  `circuit` {preparee, revue, approuvee: {par, le}}, `historique` (rejections carry a mandatory comment), `versions[]`
+  with origine generation | edition_onlyoffice | circuit | approbation and a GridFS `fileId` in bucket
+  `rapport_fichiers`, `saisie` = `models/rapport.py:SaisieNote`, `session` = ONLYOFFICE co-editing session) and
+  `restitutions` (never locked; `noteApprouvee` drives a warning). Both read-only towards Phases 1-5.
+- Circuit rights (`rapport_service.py`): prepare/generate/edit = assigned collaborator, brouillon only; review = one of
+  the mission's `managers`, not the preparer; approve = the associé designated in the saisie (`associeId`). Submission
+  and approval are blocked while a "[" remains, the cascade doesn't sum to XI N - XI N-1, an engine control fails,
+  the editor is open, or the saisie changed since the last generation.
+- Figures come ONLY from `etats_financiers_service.get_etats_financiers` (same as the États financiers screen), with
+  the lines of écritures attached to "ajustement passé" points applied to balance N (`ajustements=`).
+- `services/rapport/`: `donnees.py` (only Mongo reader), `chiffres.py` (pure: aggregates, controls, cascade causes),
+  `note.py` (fills `backend/templates/note_synthese.pptx` by shape NAME), `remplissage.py` (run/table primitives:
+  red "[..]" runs become normal text), `pagination.py` (tables: tighten rows, then continuation slides; template
+  tables are 8.5pt so never shrunk), `cascade.py` (native stacked-bar waterfall). The template is produced from
+  `docs/phase6/Y3_EC_Note_de_synthese_modele_v1.pptx` (gitignored) by `python -m scripts.preparer_modele_note`.
 - ONLYOFFICE Docs runs from the root `docker-compose.yml`; env vars in `backend/.env.example` / `.env.example`.
   `/onlyoffice/*` routes are server-to-server (signed token in URL + ONLYOFFICE JWT), not bearer-authenticated.
-- Demo data (fictional SAVEDO SA): `python -m scripts.demo_savedo --email <employee>`; tests in `tests/test_rapport.py`.
+- Demo data (fictional SAVEDO SA): `python -m scripts.demo_savedo --email <employee> [--manager-email ..]
+  [--associe-email ..]`; tests in `tests/test_note_synthese.py`. Old-format reports: `scripts/purger_anciens_rapports.py`
+  (dry run unless `--confirmer`).
 
 CORS (`main.py`) allows ports 5173/4173 on localhost and private-network IPs by default
 (`CORS_ORIGIN_REGEX` in `.env` overrides it).
